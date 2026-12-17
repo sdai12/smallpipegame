@@ -78,7 +78,13 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .side h3 small{font-size:13px;color:var(--muted);font-weight:700}
 .tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tray-item{position:relative;border:3px solid var(--tileLine);background:var(--tile);border-radius:18px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-weight:800;font-size:16px}
-.tray-item svg{width:70px;height:70px;pointer-events:none}
+.tray-item svg{width:62px;height:62px;pointer-events:none}
+.tray-item .used{font-size:13px;font-weight:700;color:var(--muted);line-height:1.25}
+.tray-item .used b,.usedsum b,.usedwin b{color:var(--accent);font-weight:900;display:inline-block}
+.tray-item .used b{font-size:17px}
+.usedsum{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--io);border-radius:14px;padding:5px 10px;font-weight:800;font-size:16px}
+.usedsum b{font-size:22px}
+.bump{animation:bump .4s ease-out}
 .tray-item.sel{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,138,31,.35)}
 .tray-item .new{position:absolute;top:-10px;left:-6px;background:#FF4D6D;color:#fff;font-style:normal;font-weight:900;border-radius:10px;padding:0 8px;font-size:15px;transform:rotate(-10deg)}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -87,7 +93,6 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .btn svg{width:28px;height:28px;flex:none}
 .btn[disabled]{opacity:.5;cursor:default}
 .go{background:var(--go);color:#fff;font-size:26px;min-height:76px;grid-column:1/-1}
-.go.nudge{animation:nudge 1s ease-in-out 3}
 .hintb{background:var(--sun);color:#4A3300}
 .resetb{background:var(--tile);color:var(--ink)}
 .legend{display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:700}
@@ -119,6 +124,8 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .card .big{width:100%}
 .win{text-align:center}
 .win p{font-size:20px;font-weight:800;margin:8px 0 16px}
+.win .usedwin{font-size:17px;color:var(--muted);margin:-8px 0 16px}
+.usedwin b{font-size:22px}
 .stars{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
 .stars svg{width:70px;height:70px;animation:starpop .5s ease-out both}
 .stars svg:nth-child(2){width:86px;height:86px;margin-top:-12px}
@@ -143,8 +150,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .draining .wline,.draining .wflow{transition:opacity .4s;opacity:0}
 #hl{fill:rgba(52,199,120,.18);stroke:#26B36B;stroke-width:5;stroke-dasharray:12 8;pointer-events:none}
 #hl.bad{fill:rgba(255,77,94,.15);stroke:#FF4D5E}
-.wheel{transform-box:fill-box;transform-origin:center;transition:transform .7s ease-out}
-#faucet.on .wheel{transform:rotate(-200deg)}
+.hand{pointer-events:none}
 .spray{opacity:0;transition:opacity .3s}
 .sink.on .spray,.sink.drip .spray{opacity:1}
 .drop{stroke:#4DB2FF;stroke-width:4;stroke-linecap:round;stroke-dasharray:5 9;animation:fall .45s linear infinite}
@@ -176,7 +182,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 @keyframes grow{from{transform:scale(0)}to{transform:scale(1)}}
 @keyframes blink{50%{opacity:.45}}
 @keyframes turnhint{0%{transform:rotate(-20deg)}50%{transform:rotate(45deg)}100%{transform:rotate(-20deg)}}
-@keyframes nudge{50%{transform:scale(1.05)}}
+@keyframes bump{40%{transform:scale(1.7)}}
 @keyframes popin{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes starpop{0%{transform:scale(0) rotate(-40deg)}80%{transform:scale(1.15)}100%{transform:scale(1)}}
 @keyframes conf{to{transform:translateY(115vh) rotate(720deg)}}
@@ -198,6 +204,11 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
   h1{flex:1;font-size:22px}
   #muteBtn{order:2}
   .side{grid-template-columns:minmax(0,1fr)}
+  .tray{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  .tray-item{display:grid;grid-template-columns:auto auto;column-gap:8px;align-items:center;justify-content:center;padding:6px 4px;text-align:left}
+  .tray-item svg{grid-row:1/3;width:46px;height:46px}
+  .usedsum{font-size:15px;padding:3px 10px}
+  .usedsum b{font-size:19px}
   .tabs{order:3;margin-left:0;width:100%}
   .tab{flex:1;justify-content:center;padding:6px 8px}
   .tab small{display:none}
@@ -243,10 +254,9 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
     </section>
 
     <aside class="side">
-      <h3>水管托盘 <small>随便拿 · 点一下转方向</small></h3>
+      <h3>水管托盘</h3>
       <div class="tray" id="tray"></div>
       <div class="actions">
-        <button class="btn go" id="goBtn"></button>
         <button class="btn hintb" id="hintBtn"></button>
         <button class="btn resetb" id="resetBtn"></button>
       </div>
@@ -284,7 +294,7 @@ const LEVELS = /*LEVELS*/[
         ['IL', '把托盘里的直管、弯管拖到格子里'],
         ['tap', '点一下格子里的水管，它会转个身'],
         ['Lf', '带螺丝的弯管是钉住的：拖不走，但可以点一点转方向'],
-        ['drop', '接好了，就按“放水”']
+        ['drop', '接通了，水就会自己流过去']
       ],
       teacher: '4×4 共 16 格。进水口在左边框第 2 行外侧，出水口在下边框靠右外侧。固定弯管在第 2 行第 3 列，正好卡在“直线走不通、必须拐弯”的口子上：孩子要看清它两个口朝哪边，原地转成“左边进水、下边出水”才能接上（开局时它朝上、朝右，需要点两下）。托盘里的水管不限量。孩子也可能从下面绕开这根弯管，同样能接通、算过关；老师可以借机问一问：能不能用上带螺丝的弯管？'
     }
@@ -420,7 +430,7 @@ function faucetArt() {
     <path d="M-140 0H0" stroke="#E4EFF7" stroke-width="14"/>
     <path id="fw" class="wline" d="M-140 0H0" pathLength="1"/>
     <rect x="-96" y="-48" width="20" height="30" rx="5" fill="#9DBBD3" stroke="#47708F" stroke-width="4"/>
-    <g transform="translate(-86 -58)"><g class="wheel"><circle r="22" fill="none" stroke="#FF5A6E" stroke-width="9"/><path d="M-22 0H22M0 -22V22" stroke="#FF5A6E" stroke-width="7" stroke-linecap="round"/><circle r="8" fill="#E23A52"/></g></g>
+    <g transform="translate(-86 -58)"><g class="wheel"><circle r="22" fill="none" stroke="#FF5A6E" stroke-width="9"/><path d="M-22 0H22M0 -22V22" stroke="#FF5A6E" stroke-width="7" stroke-linecap="round"/><circle r="8" fill="#E23A52"/></g><g class="hand" opacity="0"><g class="hand-turn"><g transform="rotate(70) translate(0 -22)"><g class="hand-slide"><rect x="-13" y="-52" width="26" height="20" rx="7" fill="#FFC93C" stroke="#D99A1C" stroke-width="3"/><path d="M-14 -36Q-16 -8 -10 3H10Q16 -8 14 -36Z" fill="#FFD7B5" stroke="#C98257" stroke-width="3" stroke-linejoin="round"/><ellipse cx="-15" cy="-16" rx="5" ry="9" transform="rotate(-25 -15 -16)" fill="#FFD7B5" stroke="#C98257" stroke-width="2.5"/><g fill="#FFD7B5" stroke="#C98257" stroke-width="2.5"><rect x="-13" y="-3" width="7" height="13" rx="3.5"/><rect x="-6" y="-2" width="7" height="14" rx="3.5"/><rect x="1" y="-2" width="7" height="14" rx="3.5"/><rect x="8" y="-3" width="6" height="12" rx="3"/></g></g></g></g></g></g>
     <rect x="-20" y="-28" width="20" height="56" rx="6" fill="#2D6491"/>
   </g>`;
 }
@@ -456,7 +466,6 @@ const ICON = {
   speak: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h5l7-6v20l-7-6H5z" fill="#1C8BF2"/><path d="M21 11a6 6 0 0 1 0 10M24 7a11 11 0 0 1 0 18" fill="none" stroke="#1C8BF2" stroke-width="2.6" stroke-linecap="round"/></svg>',
   mute: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h5l7-6v20l-7-6H5z" fill="#8AA3B8"/><path d="M21 12l8 8M29 12l-8 8" stroke="#E2475B" stroke-width="2.8" stroke-linecap="round"/></svg>',
   help: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#FFC93C"/><path d="M12 12.5a4 4 0 1 1 5.5 3.7c-1 .5-1.5 1.2-1.5 2.3v1" fill="none" stroke="#4A3300" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="24" r="1.9" fill="#4A3300"/></svg>',
-  water: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3S7 14 7 20a9 9 0 0 0 18 0C25 14 16 3 16 3Z" fill="#fff"/><path d="M11.5 20a4.5 4.5 0 0 0 3 4.2" fill="none" stroke="#1C8BF2" stroke-width="2.4" stroke-linecap="round"/></svg>',
   bulb: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4a9 9 0 0 0-5 16.5V24h10v-3.5A9 9 0 0 0 16 4Z" fill="#fff" stroke="#4A3300" stroke-width="2.4"/><path d="M12 27.5h8" stroke="#4A3300" stroke-width="2.6" stroke-linecap="round"/></svg>',
   reset: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 11a10 10 0 1 1-1.5 9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M5 5v8h8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
@@ -479,7 +488,7 @@ function loadLevel(i, restore) {
     S.cells.clear();
     for (const [k, t, rot, fx] of restore.cells) if (BASE[t]) S.cells.set(k, { t, rot, ang: rot * 90, fixed: !!fx });
   }
-  closeModal();
+  closeModal(); lastUsed = null; clearTimeout(autoTimer);
   buildBoard(); renderPieces(); renderTray(); renderTabs(); busyUI(false);
   $('#goalText').textContent = L.goal;
   if (!restore) setTimeout(showIntro, 150);
@@ -492,7 +501,7 @@ function buildBoard() {
   // 水龙头外框（本地坐标朝右，按进水方向旋转）
   const s = L.source, [fx, fy] = edgePt(s.r, s.c, s.side), th = ((s.side + 1) % 4) * 90;
   const rotp = (px, py) => { const a = th * Math.PI / 180; return [fx + px * Math.cos(a) - py * Math.sin(a), fy + px * Math.sin(a) + py * Math.cos(a)]; };
-  const pts = [[-162, -86], [2, -86], [-162, 52], [2, 52]].map(([a, b]) => rotp(a, b));
+  const pts = [[-162, -134], [2, -134], [-162, 52], [2, 52]].map(([a, b]) => rotp(a, b));
   add(Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1])));
   const o = [DC[s.side], DR[s.side]], perp = [o[1], -o[0]];
   const lx = fx + o[0] * 70 + perp[0] * 62, ly = fy + o[1] * 70 + perp[1] * 62;
@@ -510,6 +519,7 @@ function buildBoard() {
   gDeco.innerHTML = faucetArt() + pill(lx, ly, '进水口') +
     L.sinks.map((k, i) => { const [x, y] = edgePt(k.r, k.c, k.side); return sinkArt(k, i) + pill(x - 64, y + 26, '出水口'); }).join('');
   gFx.innerHTML = '';
+  valveAng = 0;
 }
 
 function renderPieces() {
@@ -525,8 +535,19 @@ function renderPieces() {
   gPieces.innerHTML = h;
 }
 
+// 统计孩子放上棋盘的水管（不含钉住的固定管）
+let lastUsed = null;
+function usedCounts() {
+  const n = {}; let total = 0;
+  for (const p of S.cells.values()) if (!p.fixed) { n[p.t] = (n[p.t] || 0) + 1; total++; }
+  return { n, total };
+}
 function renderTray() {
-  $('#tray').innerHTML = L.pieces.map(t => `<button class="tray-item ${S.sel === t ? 'sel' : ''}" data-t="${t}" aria-label="${NAMES[t]}，想用几根拿几根">${L.newPiece === t ? '<i class="new">新</i>' : ''}<svg viewBox="-6 -6 112 112" aria-hidden="true">${pieceArt(t, false)}</svg><span>${NAMES[t]}</span></button>`).join('');
+  const { n, total } = usedCounts();
+  const bump = (was, now) => (lastUsed && was !== now ? ' class="bump"' : '');
+  $('#tray').innerHTML = L.pieces.map(t => `<button class="tray-item ${S.sel === t ? 'sel' : ''}" data-t="${t}" aria-label="${NAMES[t]}，想用几根拿几根，已经用了 ${n[t] || 0} 根">${L.newPiece === t ? '<i class="new">新</i>' : ''}<svg viewBox="-6 -6 112 112" aria-hidden="true">${pieceArt(t, false)}</svg><span>${NAMES[t]}</span><span class="used">已用 <b${bump(lastUsed && (lastUsed.n[t] || 0), n[t] || 0)}>${n[t] || 0}</b> 根</span></button>`).join('') +
+    `<div class="usedsum">一共用了 <b${bump(lastUsed && lastUsed.total, total)}>${total}</b> 根水管</div>`;
+  lastUsed = { n, total };
   const lg = [];
   if (L.fixed.length) lg.push(['Lf', '带螺丝：钉住的，只能转']);
   if (L.rocks.length) lg.push(['rock', '石头：不能放水管']);
@@ -538,7 +559,7 @@ function renderTabs() {
 }
 
 function busyUI(b) {
-  for (const id of ['#goBtn', '#hintBtn', '#resetBtn']) $(id).disabled = b;
+  for (const id of ['#hintBtn', '#resetBtn']) $(id).disabled = b;
 }
 
 /* ---------- 声音与朗读 ---------- */
@@ -731,6 +752,7 @@ function rotateCell(k) {
   const a = p.ang; p.rot = (p.rot + 1) % 4; p.ang += 90;
   const el = document.querySelector('#' + pcId(k) + ' .rot');
   SFX.turn();
+  scheduleAuto();
   if (!el) return;
   const t0 = performance.now(), D = 230, b = p.ang;
   const f = now => {
@@ -740,7 +762,7 @@ function rotateCell(k) {
   };
   requestAnimationFrame(f);
 }
-function changed() { clearFx(); renderPieces(); renderTray(); }
+function changed() { clearFx(); renderPieces(); renderTray(); scheduleAuto(); }
 
 /* ---------- 放水 ---------- */
 function computeFlow() {
@@ -797,17 +819,57 @@ function drain(keepRings) {
   board.querySelectorAll('.wat').forEach(g => { g.innerHTML = ''; });
   board.querySelectorAll('.wline').forEach(el => { if (el.getAnimations) el.getAnimations().forEach(a => a.cancel()); el.style.strokeDashoffset = ''; });
   $('#faucet')?.classList.remove('on');
+  resetValve();
   board.querySelectorAll('.sink').forEach(el => el.classList.remove('on', 'drip', 'happy'));
   if (keepRings) gFx.querySelectorAll('.spurt,.hintg').forEach(el => el.remove());
   else gFx.innerHTML = '';
 }
 function clearFx() { drain(false); }
 
+// 放水前的小动画：一只小手伸过来，握住阀门转一圈，松手后水才流出来
+let valveAng = 0;
+const VALVE_TURN = -140;
+const EASE = { out: t => 1 - (1 - t) ** 3, inOut: t => (t < 0.5 ? 4 * t ** 3 : 1 - ((2 - 2 * t) ** 3) / 2) };
+function tween(ms, ez, fn) {
+  return new Promise(res => {
+    const t0 = performance.now();
+    const f = now => { const x = Math.min(1, (now - t0) / ms); fn(ez(x)); if (x < 1) requestAnimationFrame(f); else res(); };
+    requestAnimationFrame(f);
+  });
+}
+async function turnValve() {
+  const f = $('#faucet'); if (!f) return;
+  const hand = f.querySelector('.hand'), turn = f.querySelector('.hand-turn'), slide = f.querySelector('.hand-slide'), wheel = f.querySelector('.wheel');
+  const setWheel = a => { valveAng = a; wheel.setAttribute('transform', `rotate(${a})`); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setWheel(VALVE_TURN); return; }
+  turn.setAttribute('transform', 'rotate(0)');
+  await tween(280, EASE.out, t => { hand.setAttribute('opacity', t); slide.setAttribute('transform', `translate(0 ${-36 * (1 - t)})`); });
+  await sleep(90);
+  [0, 160, 320, 480].forEach(d => setTimeout(SFX.turn, d));
+  await tween(640, EASE.inOut, t => { const a = VALVE_TURN * t; turn.setAttribute('transform', `rotate(${a})`); setWheel(a); });
+  tween(320, EASE.out, t => { hand.setAttribute('opacity', 1 - t); slide.setAttribute('transform', `translate(0 ${-36 * t})`); });
+}
+function resetValve() {
+  const w = document.querySelector('#faucet .wheel'); if (!w || !valveAng) return;
+  const from = valveAng; valveAng = 0;
+  tween(350, EASE.out, t => w.setAttribute('transform', `rotate(${from * (1 - t)})`));
+}
+
+// 接通就自动放水：每次放置 / 移动 / 拿走 / 旋转后检查，只有完全接通才放水
+let autoTimer = 0;
+function scheduleAuto() {
+  clearTimeout(autoTimer);
+  if (!S || S.busy || !computeFlow().ok) return;
+  autoTimer = setTimeout(() => { if (!S.busy && !drag && computeFlow().ok) runWater(); }, 450);
+}
+
 async function runWater() {
   if (S.busy) return;
   unlockAudio(); clearFx();
   S.busy = true; S.sel = null; renderTray(); busyUI(true);
   const lv = S.lv, F = computeFlow();
+  await turnValve();
+  if (S.lv !== lv) return;
   SFX.water((450 + (F.maxStep + 1) * STEP) / 1000 + (F.ok ? 1.6 : 0.9));
   $('#faucet').classList.add('on');
   animDash($('#fw'), 450);
@@ -821,6 +883,9 @@ async function runWater() {
   if (S.lv !== lv) return;
   if (F.ok) {
     await sleep(900);
+    if (S.lv !== lv) return;
+    if (S.won) { SFX.win(); S.busy = false; busyUI(false); return; } // 已经过关：再接通只放水，不再弹窗
+    S.won = true;
     SFX.win(); speak(L.win);
     done[S.lv] = 1; store.set('done', done); renderTabs();
     await sleep(800);
@@ -845,11 +910,7 @@ let hintTimer = 0;
 function hint() {
   if (S.busy) return;
   unlockAudio(); clearFx();
-  if (computeFlow().ok) {
-    toast('已经接通啦！按“放水”试试吧', 'good');
-    const g = $('#goBtn'); g.classList.remove('nudge'); void g.offsetWidth; g.classList.add('nudge');
-    return;
-  }
+  if (computeFlow().ok) { runWater(); return; } // 已经接通：再放一次水给孩子看
   for (const st of L.solution) {
     const k = key(st.r, st.c), p = S.cells.get(k);
     const sameType = p && p.t === st.type;
@@ -867,8 +928,7 @@ function hint() {
     clearTimeout(hintTimer); hintTimer = setTimeout(() => gFx.querySelectorAll('.hintg').forEach(el => el.remove()), 4200);
     return;
   }
-  toast('都接好啦！按“放水”试试吧', 'good');
-  const g = $('#goBtn'); g.classList.remove('nudge'); void g.offsetWidth; g.classList.add('nudge');
+  toast('都接好啦！', 'good');
 }
 
 /* ---------- 弹窗 ---------- */
@@ -883,8 +943,10 @@ function showIntro() {
 }
 function showWin() {
   const last = S.lv === LEVELS.length - 1;
+  const u = usedCounts(), used = { total: u.total, detail: L.pieces.filter(t => u.n[t]).map(t => `${NAMES[t]} ${u.n[t]} 根`).join('、') };
   openModal(`<div class="win"><div class="stars">${starSvg}${starSvg}${starSvg}</div>
     <h2>${last ? '全部通关！' : '过关啦！'}</h2><p>${L.win}${last ? '<br>你是水管小专家！' : ''}</p>
+    <p class="usedwin">这次用了 <b>${used.total}</b> 根水管${used.detail ? `（${used.detail}）` : ''}</p>
     <div class="row"><button class="btn resetb" data-act="again">再玩一次</button>
     ${last ? '<button class="btn go" data-act="first">从第一关再玩</button>' : '<button class="btn go" data-act="next">下一关</button>'}
     <button class="btn ghostb" data-act="close">先看看我接的水管</button></div></div>`);
@@ -914,12 +976,10 @@ $('#modal').addEventListener('click', e => {
 });
 
 /* ---------- 按钮 ---------- */
-$('#goBtn').innerHTML = ICON.water + '放水';
 $('#hintBtn').innerHTML = ICON.bulb + '提示';
 $('#resetBtn').innerHTML = ICON.reset + '重来';
 $('#sayGoal').innerHTML = ICON.speak;
 $('#helpBtn').innerHTML = ICON.help;
-$('#goBtn').addEventListener('click', runWater);
 $('#hintBtn').addEventListener('click', hint);
 $('#resetBtn').addEventListener('click', () => { if (S.busy) return; unlockAudio(); SFX.back(); loadLevel(S.lv, { cells: L.fixed.map(f => [key(f.r, f.c), f.type, f.rot, 1]) }); toast('重新开始啦'); });
 $('#sayGoal').addEventListener('click', () => { unlockAudio(); speak(L.goal); });
