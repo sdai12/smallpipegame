@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="小鳄鱼洗澡">
+<meta name="theme-color" content="#8BD8F8">
+<title>小鳄鱼洗澡 · 拼水管</title>
+<meta name="claude:search" content="幼儿教育拼水管小游戏：把直管、弯管和三通管拖到格子里，点一点旋转方向，把水龙头的水接到花洒，帮小鳄鱼洗澡。画面是明亮的蓝色浴室瓷砖棋盘、橙色水管、带螺丝的固定弯管、石头和泡在浴缸里的卡通鳄鱼。类似 Pipe Mania 一类的接水管益智游戏，共三关，适合平板和教室白板。">
+<style>
+:root{
+  --bg:#8BD8F8;--bub:rgba(255,255,255,.38);--ink:#11304A;--muted:#3D6482;
+  --card:#FFFFFF;--cardLine:#D3ECFA;--panel:#FFFFFF;--panelLine:#A8D8F3;
+  --tile:#EAF6FF;--tileLine:#CFE7F8;--hint:#BFDDF2;--io:#D3EBFF;--ioLine:#5EA6E3;--chip:#FFFFFF;
+  --accent:#FF8A1F;--go:#1C8BF2;--sun:#FFC93C;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0C2540;--bub:rgba(255,255,255,.06);--ink:#EAF4FF;--muted:#A6C3DD;
+    --card:#163A5F;--cardLine:#24527F;--panel:#163A5F;--panelLine:#2A6094;
+    --tile:#1D4874;--tileLine:#2A5D8F;--hint:#33689B;--io:#24578A;--ioLine:#6CB4F0;--chip:#163A5F;
+    color-scheme:dark;
+  }
+}
+:root[data-theme=dark]{
+  --bg:#0C2540;--bub:rgba(255,255,255,.06);--ink:#EAF4FF;--muted:#A6C3DD;
+  --card:#163A5F;--cardLine:#24527F;--panel:#163A5F;--panelLine:#2A6094;
+  --tile:#1D4874;--tileLine:#2A5D8F;--hint:#33689B;--io:#24578A;--ioLine:#6CB4F0;--chip:#163A5F;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{
+  min-height:100vh;min-height:100dvh;color:var(--ink);overflow-x:clip;
+  font:16px/1.5 "PingFang SC","Microsoft YaHei","Hiragino Sans GB","Noto Sans SC",system-ui,sans-serif;
+  background:
+    radial-gradient(circle at 6% 18%,var(--bub) 0 34px,transparent 35px),
+    radial-gradient(circle at 12% 26%,var(--bub) 0 12px,transparent 13px),
+    radial-gradient(circle at 94% 10%,var(--bub) 0 24px,transparent 25px),
+    radial-gradient(circle at 88% 86%,var(--bub) 0 48px,transparent 49px),
+    radial-gradient(circle at 18% 92%,var(--bub) 0 28px,transparent 29px),
+    radial-gradient(circle at 52% 98%,var(--bub) 0 16px,transparent 17px),
+    var(--bg);
+  -webkit-tap-highlight-color:transparent;
+}
+button{font:inherit;color:inherit;touch-action:manipulation}
+/* 平板：防止连点放大、长按选字/弹菜单 */
+html{touch-action:manipulation}
+.app,.modal{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.teacher p{-webkit-user-select:text;user-select:text}
+.app{max-width:1240px;margin:0 auto;padding:12px 16px 18px;display:flex;flex-direction:column;gap:10px;min-height:100vh;min-height:100dvh}
+header{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.logo{width:46px;height:46px;flex:none}
+h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.05;font-weight:900;letter-spacing:.02em}
+.tabs{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.tab{border:0;background:var(--card);border-radius:16px;min-height:48px;padding:6px 14px;font-weight:900;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.tab small{font-weight:700;color:var(--muted);font-size:14px}
+.tab.cur{background:var(--accent);color:#fff}
+.tab.cur small{color:#FFF1E2}
+.tab svg{width:20px;height:20px}
+.icon-btn{border:0;background:var(--card);border-radius:14px;width:48px;height:48px;display:inline-grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.icon-btn svg{width:28px;height:28px}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+
+.play{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;flex:1;align-items:start}
+.stage{position:relative;display:flex;flex-direction:column;gap:8px}
+.goal{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:6px 8px 6px 6px;font-weight:800;font-size:18px;line-height:1.3;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.goal span{flex:1}
+.goal .icon-btn{box-shadow:none;background:var(--tile);width:44px;height:44px}
+.boardwrap{position:relative;display:flex;justify-content:center}
+#board{display:block;width:100%;height:auto;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);touch-action:none;user-select:none;-webkit-user-select:none;overflow:visible}
+
+.side{background:var(--card);border-radius:26px;padding:14px;box-shadow:0 8px 0 rgba(0,0,0,.1);display:flex;flex-direction:column;gap:12px}
+.side h3{margin:0;font-size:18px;display:flex;justify-content:space-between;align-items:baseline}
+.side h3 small{font-size:13px;color:var(--muted);font-weight:700}
+.tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tray-item{position:relative;border:3px solid var(--tileLine);background:var(--tile);border-radius:18px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-weight:800;font-size:16px}
+.tray-item svg{width:70px;height:70px;pointer-events:none}
+.tray-item.sel{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,138,31,.35)}
+.tray-item .new{position:absolute;top:-10px;left:-6px;background:#FF4D6D;color:#fff;font-style:normal;font-weight:900;border-radius:10px;padding:0 8px;font-size:15px;transform:rotate(-10deg)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:18px;min-height:54px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:19px;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn svg{width:28px;height:28px;flex:none}
+.btn[disabled]{opacity:.5;cursor:default}
+.go{background:var(--go);color:#fff;font-size:26px;min-height:76px;grid-column:1/-1}
+.go.nudge{animation:nudge 1s ease-in-out 3}
+.hintb{background:var(--sun);color:#4A3300}
+.resetb{background:var(--tile);color:var(--ink)}
+.legend{display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:700}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend svg{width:34px;height:34px;flex:none}
+
+.toast{position:absolute;left:50%;top:6px;transform:translate(-50%,-8px);background:#fff;color:#11304A;border-radius:999px;padding:10px 18px;font-weight:900;font-size:18px;box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;width:max-content;max-width:94%;text-align:center;z-index:5}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.bad{background:#FFE3E6;color:#A3122A}
+.toast.good{background:#E3FFE9;color:#0F6A2F}
+
+.ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:60;transform:translate(-50%,-50%) scale(1.1);filter:drop-shadow(0 10px 10px rgba(0,0,0,.28))}
+.ghost svg{display:block;width:100%;height:100%}
+
+.modal{position:fixed;inset:0;background:rgba(8,30,52,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;overflow:hidden}
+.modal[hidden]{display:none}
+.card{position:relative;background:var(--card);color:var(--ink);border-radius:28px;max-width:580px;width:100%;padding:22px;box-shadow:0 12px 0 rgba(0,0,0,.15);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;animation:popin .3s ease-out}
+.card h2{margin:0;font-size:clamp(26px,4vw,34px);line-height:1.1;font-weight:900}
+.intro-head{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px}
+.intro-head .icon-btn{background:var(--tile);box-shadow:none}
+.steps{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.steps li{display:flex;gap:12px;align-items:center;font-size:18px;font-weight:700;line-height:1.35;padding:8px 12px 8px 8px;background:var(--tile);border-radius:18px}
+.steps .ic{display:flex;gap:2px;flex:none}
+.steps .ic svg{width:56px;height:56px}
+.steps .ic svg.wide{width:96px}
+.teacher{background:var(--io);border-radius:16px;padding:8px 14px;margin-bottom:14px;font-size:15px}
+.teacher summary{cursor:pointer;font-weight:900;min-height:32px;display:flex;align-items:center}
+.teacher p{margin:6px 0 4px}
+.card .big{width:100%}
+.win{text-align:center}
+.win p{font-size:20px;font-weight:800;margin:8px 0 16px}
+.stars{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
+.stars svg{width:70px;height:70px;animation:starpop .5s ease-out both}
+.stars svg:nth-child(2){width:86px;height:86px;margin-top:-12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.row .btn{flex:1 1 150px;min-height:58px}
+.ghostb{background:transparent;box-shadow:none;color:var(--muted);text-decoration:underline;flex-basis:100%!important;min-height:44px!important}
+.confetti{position:absolute;top:-24px;width:12px;height:18px;border-radius:3px;animation:conf 2.8s ease-in forwards;pointer-events:none}
+
+/* ---- SVG 棋盘 ---- */
+.panel{fill:var(--panel);stroke:var(--panelLine);stroke-width:5}
+.tl{fill:var(--tile);stroke:var(--tileLine);stroke-width:3}
+.tl.io{fill:var(--io);stroke:var(--ioLine);stroke-dasharray:8 6}
+.th{stroke:var(--hint);fill:none}
+.pill rect{fill:var(--chip);stroke:var(--ioLine);stroke-width:3}
+.pill text{fill:var(--ink);font-size:17px;font-weight:900;font-family:inherit}
+.pc{cursor:pointer}
+.wig{transform-box:fill-box;transform-origin:center}
+.wig.shake{animation:shake .4s}
+.wig.pop{animation:pop .28s ease-out}
+.wline{fill:none;stroke:#2F8DFF;stroke-width:14;stroke-dasharray:1 2;stroke-dashoffset:1}
+.wflow{fill:none;stroke:#D6EEFF;stroke-width:3;stroke-linecap:round;stroke-dasharray:.05 .09;animation:flow .7s linear infinite}
+.draining .wline,.draining .wflow{transition:opacity .4s;opacity:0}
+#hl{fill:rgba(52,199,120,.18);stroke:#26B36B;stroke-width:5;stroke-dasharray:12 8;pointer-events:none}
+#hl.bad{fill:rgba(255,77,94,.15);stroke:#FF4D5E}
+.wheel{transform-box:fill-box;transform-origin:center;transition:transform .7s ease-out}
+#faucet.on .wheel{transform:rotate(-200deg)}
+.spray{opacity:0;transition:opacity .3s}
+.sink.on .spray,.sink.drip .spray{opacity:1}
+.drop{stroke:#4DB2FF;stroke-width:4;stroke-linecap:round;stroke-dasharray:5 9;animation:fall .45s linear infinite}
+.sink.drip .drop:not(.d0){display:none}
+.sink.drip .drop{animation-duration:1.4s}
+.eyes-happy,.mouth-happy,.hearts{display:none}
+.happy .eyes-happy,.happy .mouth-happy,.happy .hearts{display:inline}
+.happy .eyes-open,.happy .mouth-wait{display:none}
+.mud{transition:opacity 1.6s}
+.happy .mud{opacity:0}
+.suds{opacity:0;transition:opacity .8s}
+.happy .suds{opacity:1}
+.happy .bob{animation:bob .9s ease-in-out infinite}
+.heart{transform-box:fill-box;animation:rise 1.8s ease-out infinite}
+.leak .ring{transform-box:fill-box;transform-origin:center;animation:pulse 1s ease-in-out infinite}
+.spurt circle{animation:squirt .6s ease-out infinite}
+.puddle{transform-box:fill-box;transform-origin:center;animation:grow .8s ease-out both}
+.hintg{animation:blink 1s ease-in-out infinite}
+.spinarrow{transform-box:fill-box;transform-origin:center;animation:turnhint 1.2s ease-in-out infinite}
+
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes pop{0%{transform:scale(.75)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes flow{to{stroke-dashoffset:-.14}}
+@keyframes fall{to{stroke-dashoffset:-14}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-44px);opacity:0}}
+@keyframes pulse{50%{transform:scale(1.16)}}
+@keyframes squirt{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes grow{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes blink{50%{opacity:.45}}
+@keyframes turnhint{0%{transform:rotate(-20deg)}50%{transform:rotate(45deg)}100%{transform:rotate(-20deg)}}
+@keyframes nudge{50%{transform:scale(1.05)}}
+@keyframes popin{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes starpop{0%{transform:scale(0) rotate(-40deg)}80%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes conf{to{transform:translateY(115vh) rotate(720deg)}}
+
+@media (max-width:860px),(orientation:portrait) and (max-width:1100px){
+  h1{font-size:26px}
+  .tab{padding:6px 10px}
+  .play{grid-template-columns:minmax(0,1fr)}
+  #board{max-height:60vh;max-height:60dvh}
+  .side{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
+  .side h3,.legend{grid-column:1/-1}
+  .legend{display:none}
+  .tray{grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}
+}
+@media (max-width:560px){
+  .app{gap:8px;padding-top:10px}
+  header{gap:8px}
+  .logo{width:36px;height:36px}
+  h1{flex:1;font-size:22px}
+  #muteBtn{order:2}
+  .side{grid-template-columns:minmax(0,1fr)}
+  .tabs{order:3;margin-left:0;width:100%}
+  .tab{flex:1;justify-content:center;padding:6px 8px}
+  .tab small{display:none}
+  .goal{font-size:16px}
+  .go{min-height:64px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#FFC93C"/><path d="M50 18C50 18 26 48 26 63a24 24 0 0 0 48 0C74 48 50 18 50 18Z" fill="#2F8DFF" stroke="#0E63B8" stroke-width="5"/><path d="M38 62a12 12 0 0 0 8 13" fill="none" stroke="#CFE8FF" stroke-width="6" stroke-linecap="round"/></svg>
+    <h1>小鳄鱼洗澡 · 拼水管</h1>
+    <nav class="tabs" id="tabs" aria-label="选择关卡"></nav>
+    <button class="icon-btn" id="muteBtn" aria-label="声音开关"></button>
+  </header>
+
+  <main class="play">
+    <section class="stage">
+      <div class="goal">
+        <button class="icon-btn" id="sayGoal" aria-label="读一读任务"></button>
+        <span id="goalText"></span>
+        <button class="icon-btn" id="helpBtn" aria-label="玩法说明"></button>
+      </div>
+      <div class="boardwrap">
+        <svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="水管拼图棋盘">
+          <defs>
+            <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#F6FAFD"/><stop offset=".55" stop-color="#CBDCE9"/><stop offset="1" stop-color="#A6BFD3"/>
+            </linearGradient>
+          </defs>
+          <g id="gBase"></g>
+          <g id="gDeco"></g>
+          <g id="gPieces"></g>
+          <g id="gFx"></g>
+          <rect id="hl" width="92" height="92" rx="14" style="display:none"/>
+        </svg>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <h3>水管托盘 <small>随便拿 · 点一下转方向</small></h3>
+      <div class="tray" id="tray"></div>
+      <div class="actions">
+        <button class="btn go" id="goBtn"></button>
+        <button class="btn hintb" id="hintBtn"></button>
+        <button class="btn resetb" id="resetBtn"></button>
+      </div>
+      <div class="legend" id="legend"></div>
+    </aside>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden><div class="card" id="modalCard"></div></div>
+
+<script>
+{
+/* 关卡数据（tools/check-levels.js 会读取这一段做校验）
+   行 r、列 c 都从 0 开始；side：0 上 1 右 2 下 3 左
+   source：水从格子 (r,c) 的 side 边流进来；sinks：水从格子 (r,c) 的 side 边流出去到花洒
+   rot：水管顺时针转了几个 90°。直管 rot0 是竖的；弯管 rot0 连“上、右”；三通 rot0 是 ┬（右、下、左） */
+const LEVELS = /*LEVELS*/[
+  {
+    name: '拐个弯', rows: 4, cols: 4,
+    source: { r: 1, c: 0, side: 3 },
+    sinks: [{ r: 3, c: 3, side: 2, croc: 0 }],
+    rocks: [],
+    fixed: [{ r: 1, c: 2, type: 'L', rot: 0 }],
+    pieces: ['I', 'L'],
+    solution: [
+      { r: 1, c: 0, type: 'I', rot: 1 }, { r: 1, c: 1, type: 'I', rot: 1 }, { r: 1, c: 2, type: 'L', rot: 2 },
+      { r: 2, c: 2, type: 'I', rot: 0 }, { r: 3, c: 2, type: 'L', rot: 0 }, { r: 3, c: 3, type: 'L', rot: 2 }
+    ],
+    goal: '把水从水龙头送到花洒，帮小鳄鱼洗个澡！',
+    win: '太棒啦！小鳄鱼洗得香喷喷！',
+    intro: {
+      title: '第一关 · 拐个弯',
+      say: '把水管接起来，帮小鳄鱼洗个澡吧！把水管拖到格子里，点一下，水管会转个身。带螺丝的弯管拖不走，但是可以转。',
+      lines: [
+        ['IL', '把托盘里的直管、弯管拖到格子里'],
+        ['tap', '点一下格子里的水管，它会转个身'],
+        ['Lf', '带螺丝的弯管是钉住的：拖不走，但可以点一点转方向'],
+        ['drop', '接好了，就按“放水”']
+      ],
+      teacher: '4×4 共 16 格。进水口在左边框第 2 行外侧，出水口在下边框靠右外侧。固定弯管在第 2 行第 3 列，正好卡在“直线走不通、必须拐弯”的口子上：孩子要看清它两个口朝哪边，原地转成“左边进水、下边出水”才能接上（开局时它朝上、朝右，需要点两下）。托盘里的水管不限量。孩子也可能从下面绕开这根弯管，同样能接通、算过关；老师可以借机问一问：能不能用上带螺丝的弯管？'
+    }
+  },
+  {
+    name: '绕石头', rows: 5, cols: 5,
+    source: { r: 0, c: 0, side: 3 },
+    sinks: [{ r: 4, c: 4, side: 2, croc: 0 }],
+    rocks: [[2, 2]],
+    fixed: [{ r: 1, c: 2, type: 'L', rot: 3 }, { r: 3, c: 1, type: 'L', rot: 3 }],
+    pieces: ['I', 'L'],
+    solution: [
+      { r: 0, c: 0, type: 'I', rot: 1 }, { r: 0, c: 1, type: 'I', rot: 1 }, { r: 0, c: 2, type: 'L', rot: 2 },
+      { r: 1, c: 2, type: 'L', rot: 3 }, { r: 1, c: 1, type: 'L', rot: 1 }, { r: 2, c: 1, type: 'I', rot: 0 },
+      { r: 3, c: 1, type: 'L', rot: 0 }, { r: 3, c: 2, type: 'L', rot: 2 }, { r: 4, c: 2, type: 'L', rot: 0 },
+      { r: 4, c: 3, type: 'I', rot: 1 }, { r: 4, c: 4, type: 'L', rot: 2 }
+    ],
+    goal: '绕开大石头，把水送到右下角的小鳄鱼那里！',
+    win: '绕过大石头啦！小鳄鱼开心得直拍手！',
+    intro: {
+      title: '第二关 · 绕石头',
+      say: '这一关中间有一块大石头，石头上不能放水管，要绕过去。有两根钉住的弯管，一根已经朝对了，另一根要转一转。',
+      lines: [
+        ['rock', '石头上不能放水管，要绕过去'],
+        ['Lf', '两根钉住的弯管：一根已经朝对了，另一根要转一转'],
+        ['IL', '水管随便拿，想好路线再放']
+      ],
+      teacher: '5×5 共 25 格。进水口在左上角外侧，出水口在右下角外侧；正中心（第 3 行第 3 列）是石头。两根固定弯管放在内圈错开的格子：第 2 行第 3 列的弯管开局就和参考路线一致（左、上两个口）；第 4 行第 2 列的弯管开局朝左、朝上，需要点一下转成朝上、朝右。托盘里的水管不限量；孩子也可能不经过固定弯管就接通，同样算过关。“提示”按钮按参考路线引导，会用上两根固定弯管。'
+    }
+  },
+  {
+    name: '三通管', rows: 4, cols: 5,
+    source: { r: 0, c: 2, side: 0 },
+    sinks: [{ r: 3, c: 0, side: 2, croc: 0 }, { r: 3, c: 4, side: 2, croc: 1 }],
+    rocks: [[1, 1], [1, 3], [3, 2]],
+    fixed: [],
+    pieces: ['I', 'L', 'T'],
+    newPiece: 'T',
+    solution: [
+      { r: 0, c: 2, type: 'I', rot: 0 }, { r: 1, c: 2, type: 'I', rot: 0 }, { r: 2, c: 2, type: 'T', rot: 2 },
+      { r: 2, c: 1, type: 'I', rot: 1 }, { r: 2, c: 0, type: 'L', rot: 1 }, { r: 3, c: 0, type: 'I', rot: 0 },
+      { r: 2, c: 3, type: 'I', rot: 1 }, { r: 2, c: 4, type: 'L', rot: 2 }, { r: 3, c: 4, type: 'I', rot: 0 }
+    ],
+    goal: '用三通管把水分成两路，让两只小鳄鱼都洗上澡！',
+    win: '水分成了两路，两只小鳄鱼都洗上澡啦！',
+    intro: {
+      title: '第三关 · 三通管来啦',
+      say: '认识新朋友三通管！它有三个口，一个口进水，两个口出水，能把一股水分成两路，让两只小鳄鱼都洗上澡。',
+      lines: [
+        ['Tflow', '三通管有三个口：一个口进水，两个口出水'],
+        ['croc2', '一股水分成两路，两只小鳄鱼都能洗澡'],
+        ['tap', '想一想：三通管哪个口要朝上去接水？']
+      ],
+      teacher: '新朋友“三通管”：建议老师先集中出示，让孩子数一数它有几个口，再说一说水从哪个口进、从哪两个口出。5 列 × 4 行共 20 格，水龙头在上方正中，两只小鳄鱼在左下和右下。托盘里的直管、弯管、三通管都不限量。三通管拖进来时是 ┬ 形，要转成 ┴ 形（上面进水、左右出水）。'
+    }
+  }
+]/*END_LEVELS*/;
+
+const DR = [-1, 0, 1, 0], DC = [0, 1, 0, -1];
+const BASE = { I: [0, 2], L: [0, 1], T: [1, 2, 3] };
+const NAMES = { I: '直管', L: '弯管', T: '三通管' };
+const PT = [[50, 0], [100, 50], [50, 100], [0, 50]];
+const STEP = 300;
+const $ = s => document.querySelector(s);
+const key = (r, c) => r + ',' + c;
+const sleep = ms => new Promise(res => setTimeout(res, ms));
+const openings = (t, rot) => BASE[t].map(s => (s + rot) % 4);
+const edgePt = (r, c, s) => [c * 100 + 50 + DC[s] * 50, r * 100 + 50 + DR[s] * 50];
+
+/* ---------- 画图 ---------- */
+function seg(a, b) {
+  const [x1, y1] = PT[a], [x2, y2] = PT[b];
+  return (a + 2) % 4 === b ? `M${x1} ${y1}L${x2} ${y2}` : `M${x1} ${y1}Q50 50 ${x2} ${y2}`;
+}
+function wseg(t, a, b) {
+  const [x1, y1] = PT[a], [x2, y2] = PT[b];
+  return t === 'L' ? seg(a, b) : `M${x1} ${y1}L50 50L${x2} ${y2}`;
+}
+const BODY = { I: [seg(0, 2)], L: [seg(0, 1)], T: [seg(1, 3), 'M50 50L50 100'] };
+const PAL = {
+  move: { o: '#B45700', b: '#FFA42B', f: '#E8790A', c: '#FFE3B3' },
+  fixed: { o: '#2D6491', b: '#A9CFEE', f: '#6B9AC3', c: '#EEF7FF' }
+};
+function pieceArt(t, fixed) {
+  const P = fixed ? PAL.fixed : PAL.move, ps = BODY[t];
+  const st = (w, c) => ps.map(d => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`).join('');
+  const fl = BASE[t].map(s => `<g transform="rotate(${s * 90} 50 50)"><rect x="21" y="-1" width="58" height="14" rx="4" fill="${P.f}" stroke="${P.o}" stroke-width="3"/>${fixed ? `<circle cx="29" cy="6" r="2.8" fill="${P.o}"/><circle cx="71" cy="6" r="2.8" fill="${P.o}"/>` : ''}</g>`).join('');
+  return st(46, P.o) + st(38, P.b) + fl + st(14, P.c);
+}
+const badgeArt = () => `<g transform="translate(90 10)"><circle r="9.5" fill="#fff" stroke="#2D6491" stroke-width="2.5"/><path d="M4.3 -2.5A5 5 0 1 1 1.6 -4.7" fill="none" stroke="#2D6491" stroke-width="2.4" stroke-linecap="round"/><path d="M-0.6 -8.6L5.6 -5.6L0.6 -1.6Z" fill="#2D6491"/></g>`;
+const rockArt = () => `<ellipse cx="50" cy="82" rx="34" ry="7" fill="rgba(0,0,0,.12)"/><path d="M16 72C12 50 28 26 52 26C74 25 90 44 86 66C84 80 68 86 50 85C30 86 18 82 16 72Z" fill="#B4B2C2" stroke="#6F6C82" stroke-width="4" stroke-linejoin="round"/><path d="M30 46C34 38 42 34 50 34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".65"/><path d="M62 56l8 7M66 49l-5 11" stroke="#8A879C" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="70" r="6" fill="#8FD16A"/><circle cx="35" cy="73" r="5" fill="#7FC05A"/><circle cx="21" cy="75" r="4" fill="#7FC05A"/>`;
+const turnArrow = (col) => `<g class="spinarrow"><path d="M26 -15A30 30 0 1 1 10.3 -28.2" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/><path d="M26 -15A30 30 0 1 1 10.3 -28.2" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round"/><path d="M5 -17L14 -41L27 -22Z" fill="${col}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></g>`;
+const starSvg = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L61 38H95L67 58L78 92L50 71L22 92L33 58L5 38H39Z" fill="#FFC93C" stroke="#E59A00" stroke-width="6" stroke-linejoin="round"/></svg>`;
+
+const CROCS = [
+  { g: '#7DCB4F', gd: '#3E8A25', tub: '#FFB5C8', tubd: '#D9577A', bow: false },
+  { g: '#56C8A4', gd: '#23876A', tub: '#FFE08A', tubd: '#D39A16', bow: true }
+];
+function crocArt(v) {
+  return `<g class="croc"><g class="bob">
+    <path d="M-52 40C-54 8 -22 4 0 16L60 22C82 24 84 56 64 60L-8 66C-40 68 -52 58 -52 40Z" fill="${v.g}" stroke="${v.gd}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M10 21l5-7 5 7M27 22l5-7 5 7M44 23l5-7 5 7" fill="${v.g}" stroke="${v.gd}" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="-34" cy="12" r="15" fill="${v.g}" stroke="${v.gd}" stroke-width="4"/>
+    <circle cx="-6" cy="12" r="14" fill="${v.g}" stroke="${v.gd}" stroke-width="4"/>
+    <g class="eyes-open"><circle cx="-34" cy="12" r="10" fill="#fff"/><circle cx="-6" cy="12" r="9.5" fill="#fff"/><circle cx="-32" cy="8" r="5.2" fill="#1C2A35"/><circle cx="-4" cy="8" r="5.2" fill="#1C2A35"/><circle cx="-30.5" cy="6.2" r="1.8" fill="#fff"/><circle cx="-2.5" cy="6.2" r="1.8" fill="#fff"/></g>
+    <g class="eyes-happy" fill="none" stroke="#1C2A35" stroke-width="4" stroke-linecap="round"><path d="M-42 15Q-34 4 -26 15"/><path d="M-14 15Q-6 4 2 15"/></g>
+    ${v.bow ? '<g transform="translate(-20 -6)"><path d="M0 0L-13 -8V8ZM0 0L13 -8V8Z" fill="#FF6FA0" stroke="#C93A6C" stroke-width="2.5" stroke-linejoin="round"/><circle r="4.5" fill="#C93A6C"/></g>' : ''}
+    <ellipse cx="66" cy="31" rx="3.2" ry="2.3" fill="${v.gd}"/><ellipse cx="55" cy="29" rx="3.2" ry="2.3" fill="${v.gd}"/>
+    <ellipse cx="-30" cy="45" rx="8" ry="5" fill="#FF8FA3" opacity=".6"/>
+    <path class="mouth-wait" d="M-4 51Q30 57 68 47" fill="none" stroke="${v.gd}" stroke-width="4" stroke-linecap="round"/>
+    <g class="mouth-happy"><path d="M-6 47Q30 78 70 45Q30 58 -6 47Z" fill="#B42F44" stroke="${v.gd}" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 61Q31 67 43 61Q32 56 20 61Z" fill="#FF8DA1"/><path d="M12 51l4 6 4-5.4ZM44 51l4 6 4-6.4Z" fill="#fff"/></g>
+    <g class="mud" fill="#8A5A2B"><ellipse cx="-22" cy="30" rx="7" ry="5"/><ellipse cx="22" cy="36" rx="5" ry="4"/><ellipse cx="48" cy="42" rx="7" ry="4.5"/><ellipse cx="-42" cy="52" rx="5" ry="4"/><ellipse cx="-38" cy="0" rx="4" ry="3"/></g>
+  </g>
+  <path d="M-76 76H76Q74 128 44 132H-44Q-74 128 -76 76Z" fill="${v.tub}" stroke="${v.tubd}" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="-46" cy="138" r="7" fill="${v.tubd}"/><circle cx="46" cy="138" r="7" fill="${v.tubd}"/>
+  <rect x="-84" y="66" width="168" height="16" rx="8" fill="#fff" stroke="${v.tubd}" stroke-width="4"/>
+  <ellipse cx="-50" cy="68" rx="13" ry="8" fill="${v.g}" stroke="${v.gd}" stroke-width="3.5"/>
+  <ellipse cx="42" cy="68" rx="13" ry="8" fill="${v.g}" stroke="${v.gd}" stroke-width="3.5"/>
+  <g class="mud" fill="#8A5A2B"><ellipse cx="-50" cy="67" rx="4.5" ry="3"/></g>
+  <g class="suds" fill="#fff" stroke="#9BD3F5" stroke-width="2.5"><circle cx="-70" cy="62" r="9"/><circle cx="-60" cy="55" r="6"/><circle cx="68" cy="60" r="10"/><circle cx="77" cy="51" r="6"/><circle cx="10" cy="64" r="7"/><circle cx="-14" cy="62" r="5"/></g>
+  <g class="hearts" fill="#FF5C8A"><path class="heart" d="M60 -6c-4-6-12-2-8 4l8 7 8-7c4-6-4-10-8-4z"/><path class="heart" style="animation-delay:.6s" d="M84 8c-3-5-10-2-7 3l7 6 7-6c3-5-4-8-7-3z"/></g>
+</g>`;
+}
+function pill(x, y, txt) {
+  return `<g class="pill" transform="translate(${x} ${y})"><rect x="-40" y="-16" width="80" height="32" rx="16"/><text y="6" text-anchor="middle">${txt}</text></g>`;
+}
+function faucetArt() {
+  const s = L.source, [x, y] = edgePt(s.r, s.c, s.side), th = ((s.side + 1) % 4) * 90;
+  return `<g id="faucet" transform="translate(${x} ${y}) rotate(${th})">
+    <rect x="-160" y="-50" width="24" height="100" rx="10" fill="#7DB9E6" stroke="#2D6491" stroke-width="4"/>
+    <circle cx="-148" cy="-32" r="4" fill="#2D6491"/><circle cx="-148" cy="32" r="4" fill="#2D6491"/>
+    <rect x="-140" y="-22" width="126" height="44" rx="14" fill="url(#metal)" stroke="#47708F" stroke-width="4"/>
+    <path d="M-140 0H0" stroke="#E4EFF7" stroke-width="14"/>
+    <path id="fw" class="wline" d="M-140 0H0" pathLength="1"/>
+    <rect x="-96" y="-48" width="20" height="30" rx="5" fill="#9DBBD3" stroke="#47708F" stroke-width="4"/>
+    <g transform="translate(-86 -58)"><g class="wheel"><circle r="22" fill="none" stroke="#FF5A6E" stroke-width="9"/><path d="M-22 0H22M0 -22V22" stroke="#FF5A6E" stroke-width="7" stroke-linecap="round"/><circle r="8" fill="#E23A52"/></g></g>
+    <rect x="-20" y="-28" width="20" height="56" rx="6" fill="#2D6491"/>
+  </g>`;
+}
+function sinkArt(s, i) {
+  const [x, y] = edgePt(s.r, s.c, s.side);
+  const xs = [-24, -16, -8, 0, 8, 16, 24];
+  return `<g class="sink" id="sink${i}" transform="translate(${x} ${y})">
+    <rect x="-15" y="10" width="30" height="34" rx="6" fill="url(#metal)" stroke="#47708F" stroke-width="4"/>
+    <path d="M0 10V44" stroke="#E4EFF7" stroke-width="12"/>
+    <path id="sw${i}" class="wline" d="M0 0V44" pathLength="1" style="stroke-width:12"/>
+    <rect x="-26" y="0" width="52" height="14" rx="5" fill="#2D6491"/>
+    <path d="M-14 42H14L32 62Q0 72 -32 62Z" fill="#D9E9F5" stroke="#47708F" stroke-width="4" stroke-linejoin="round"/>
+    <g fill="#47708F"><circle cx="-18" cy="64" r="2.3"/><circle cx="-6" cy="66" r="2.3"/><circle cx="6" cy="66" r="2.3"/><circle cx="18" cy="64" r="2.3"/></g>
+    <g class="spray">${xs.map((d, j) => `<line class="drop ${j === 3 ? 'd0' : ''}" x1="${d}" y1="70" x2="${d * 1.45}" y2="100" style="animation-delay:${-j * 0.07}s"/>`).join('')}</g>
+    <g transform="translate(0 100)">${crocArt(CROCS[s.croc || 0])}</g>
+  </g>`;
+}
+function icon(n) {
+  const sv = (inner, vb = '-6 -6 112 112', cls = '') => `<svg viewBox="${vb}" class="${cls}" aria-hidden="true">${inner}</svg>`;
+  switch (n) {
+    case 'I': case 'L': case 'T': return sv(pieceArt(n, false));
+    case 'IL': return icon('I') + icon('L');
+    case 'Lf': return sv(pieceArt('L', true) + badgeArt());
+    case 'rock': return sv(rockArt());
+    case 'tap': return sv(`<g transform="translate(50 54)">${turnArrow('#FF8A1F')}</g>`);
+    case 'drop': return sv('<path d="M50 10C50 10 20 46 20 64a30 30 0 0 0 60 0C80 46 50 10 50 10Z" fill="#2F8DFF" stroke="#0E63B8" stroke-width="5"/><path d="M36 62a14 14 0 0 0 10 16" fill="none" stroke="#CFE8FF" stroke-width="6" stroke-linecap="round"/>');
+    case 'Tflow': return sv(`<g transform="rotate(180 50 50)">${pieceArt('T', false)}</g><g stroke="#2F8DFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M50 -34V-8M40 -18L50 -8L60 -18"/><path d="M-6 50H-34M-24 40L-34 50L-24 60"/><path d="M106 50H134M124 40L134 50L124 60"/></g>`, '-42 -42 184 150', 'wide');
+    case 'croc2': return sv(`<g transform="translate(46 18) scale(.42)">${crocArt(CROCS[0])}</g><g transform="translate(122 18) scale(.42)">${crocArt(CROCS[1])}</g>`, '0 0 168 82', 'wide');
+  }
+  return '';
+}
+const ICON = {
+  speak: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h5l7-6v20l-7-6H5z" fill="#1C8BF2"/><path d="M21 11a6 6 0 0 1 0 10M24 7a11 11 0 0 1 0 18" fill="none" stroke="#1C8BF2" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  mute: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h5l7-6v20l-7-6H5z" fill="#8AA3B8"/><path d="M21 12l8 8M29 12l-8 8" stroke="#E2475B" stroke-width="2.8" stroke-linecap="round"/></svg>',
+  help: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#FFC93C"/><path d="M12 12.5a4 4 0 1 1 5.5 3.7c-1 .5-1.5 1.2-1.5 2.3v1" fill="none" stroke="#4A3300" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="24" r="1.9" fill="#4A3300"/></svg>',
+  water: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3S7 14 7 20a9 9 0 0 0 18 0C25 14 16 3 16 3Z" fill="#fff"/><path d="M11.5 20a4.5 4.5 0 0 0 3 4.2" fill="none" stroke="#1C8BF2" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  bulb: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4a9 9 0 0 0-5 16.5V24h10v-3.5A9 9 0 0 0 16 4Z" fill="#fff" stroke="#4A3300" stroke-width="2.4"/><path d="M12 27.5h8" stroke="#4A3300" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  reset: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 11a10 10 0 1 1-1.5 9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M5 5v8h8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+/* ---------- 状态 ---------- */
+let L = LEVELS[0], S = null;
+const board = $('#board'), gBase = $('#gBase'), gDeco = $('#gDeco'), gPieces = $('#gPieces'), gFx = $('#gFx'), hl = $('#hl');
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('pipeKids.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('pipeKids.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+let done = store.get('done', []);
+let muted = store.get('muted', false);
+
+function loadLevel(i, restore) {
+  L = LEVELS[i];
+  S = { lv: i, cells: new Map(), rocks: new Set(L.rocks.map(([r, c]) => key(r, c))), busy: false, sel: null };
+  for (const f of L.fixed) S.cells.set(key(f.r, f.c), { t: f.type, rot: f.rot, ang: f.rot * 90, fixed: true });
+  if (restore && Array.isArray(restore.cells)) {
+    S.cells.clear();
+    for (const [k, t, rot, fx] of restore.cells) if (BASE[t]) S.cells.set(k, { t, rot, ang: rot * 90, fixed: !!fx });
+  }
+  closeModal();
+  buildBoard(); renderPieces(); renderTray(); renderTabs(); busyUI(false);
+  $('#goalText').textContent = L.goal;
+  if (!restore) setTimeout(showIntro, 150);
+}
+
+function buildBoard() {
+  const W = L.cols * 100, H = L.rows * 100;
+  let x0 = -24, y0 = -24, x1 = W + 24, y1 = H + 24;
+  const add = (a, b, c, d) => { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, c); y1 = Math.max(y1, d); };
+  // 水龙头外框（本地坐标朝右，按进水方向旋转）
+  const s = L.source, [fx, fy] = edgePt(s.r, s.c, s.side), th = ((s.side + 1) % 4) * 90;
+  const rotp = (px, py) => { const a = th * Math.PI / 180; return [fx + px * Math.cos(a) - py * Math.sin(a), fy + px * Math.sin(a) + py * Math.cos(a)]; };
+  const pts = [[-162, -86], [2, -86], [-162, 52], [2, 52]].map(([a, b]) => rotp(a, b));
+  add(Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1])));
+  const o = [DC[s.side], DR[s.side]], perp = [o[1], -o[0]];
+  const lx = fx + o[0] * 70 + perp[0] * 62, ly = fy + o[1] * 70 + perp[1] * 62;
+  add(lx - 42, ly - 18, lx + 42, ly + 18);
+  L.sinks.forEach(k => { const [x, y] = edgePt(k.r, k.c, k.side); add(x - 104, y, x + 90, y + 246); });
+  const m = 8;
+  board.setAttribute('viewBox', `${x0 - m} ${y0 - m} ${x1 - x0 + 2 * m} ${y1 - y0 + 2 * m}`);
+
+  const io = new Set([key(s.r, s.c), ...L.sinks.map(k => key(k.r, k.c))]);
+  let h = `<rect class="panel" x="-18" y="-18" width="${W + 36}" height="${H + 36}" rx="26"/>`;
+  for (let r = 0; r < L.rows; r++) for (let c = 0; c < L.cols; c++) {
+    h += `<g transform="translate(${c * 100} ${r * 100})"><rect class="tl ${io.has(key(r, c)) ? 'io' : ''}" x="5" y="5" width="90" height="90" rx="14"/><path class="th" d="M50 20V80M20 50H80" stroke-width="7" stroke-linecap="round" opacity=".6"/><circle class="th" cx="50" cy="50" r="11" stroke-width="3" stroke-dasharray="4 4" style="fill:var(--tile)"/></g>`;
+  }
+  gBase.innerHTML = h;
+  gDeco.innerHTML = faucetArt() + pill(lx, ly, '进水口') +
+    L.sinks.map((k, i) => { const [x, y] = edgePt(k.r, k.c, k.side); return sinkArt(k, i) + pill(x - 64, y + 26, '出水口'); }).join('');
+  gFx.innerHTML = '';
+}
+
+function renderPieces() {
+  let h = '';
+  for (const k of S.rocks) {
+    const [r, c] = k.split(',').map(Number);
+    h += `<g transform="translate(${c * 100} ${r * 100})"><g class="wig" id="rk-${r}-${c}"><rect width="100" height="100" fill="none"/>${rockArt()}</g></g>`;
+  }
+  for (const [k, p] of S.cells) {
+    const [r, c] = k.split(',').map(Number);
+    h += `<g class="pc" id="pc-${r}-${c}" transform="translate(${c * 100} ${r * 100})"><g class="wig"><rect width="100" height="100" fill="none"/><g class="rot" transform="rotate(${p.ang} 50 50)">${pieceArt(p.t, p.fixed)}<g class="wat"></g></g>${p.fixed ? badgeArt() : ''}</g></g>`;
+  }
+  gPieces.innerHTML = h;
+}
+
+function renderTray() {
+  $('#tray').innerHTML = L.pieces.map(t => `<button class="tray-item ${S.sel === t ? 'sel' : ''}" data-t="${t}" aria-label="${NAMES[t]}，想用几根拿几根">${L.newPiece === t ? '<i class="new">新</i>' : ''}<svg viewBox="-6 -6 112 112" aria-hidden="true">${pieceArt(t, false)}</svg><span>${NAMES[t]}</span></button>`).join('');
+  const lg = [];
+  if (L.fixed.length) lg.push(['Lf', '带螺丝：钉住的，只能转']);
+  if (L.rocks.length) lg.push(['rock', '石头：不能放水管']);
+  $('#legend').innerHTML = lg.map(([i, t]) => `<div>${icon(i)}<span>${t}</span></div>`).join('');
+}
+
+function renderTabs() {
+  $('#tabs').innerHTML = LEVELS.map((l, i) => `<button class="tab ${i === S.lv ? 'cur' : ''}" data-i="${i}" aria-label="第${i + 1}关 ${l.name}${done[i] ? '，已通过' : ''}">${done[i] ? starSvg : ''}<span>第${i + 1}关</span><small>${l.name}</small></button>`).join('');
+}
+
+function busyUI(b) {
+  for (const id of ['#goBtn', '#hintBtn', '#resetBtn']) $(id).disabled = b;
+}
+
+/* ---------- 声音与朗读 ---------- */
+let AC = null;
+function unlockAudio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+}
+function tone(f1, f2, dur, type = 'sine', vol = 0.2, delay = 0) {
+  if (!AC || muted) return;
+  try {
+    const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + 0.03);
+  } catch (e) {}
+}
+const SFX = {
+  pick: () => tone(520, 820, 0.08, 'sine', 0.15),
+  place: () => { tone(340, 170, 0.13, 'triangle', 0.28); tone(900, 1300, 0.05, 'sine', 0.06, 0.05); },
+  turn: () => tone(880, 1250, 0.06, 'square', 0.05),
+  deny: () => tone(210, 140, 0.18, 'square', 0.07),
+  back: () => tone(700, 380, 0.12, 'sine', 0.14),
+  win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.3, 'triangle', 0.18, i * 0.12)),
+  oops: () => { tone(420, 260, 0.25, 'sawtooth', 0.05); tone(320, 180, 0.4, 'sawtooth', 0.05, 0.25); },
+  water(sec) {
+    if (!AC || muted) return;
+    try {
+      const n = Math.floor(AC.sampleRate * sec), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), t = AC.currentTime;
+      src.buffer = b; f.type = 'lowpass'; f.frequency.value = 650;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.2);
+      g.gain.setValueAtTime(0.09, t + sec - 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + sec);
+      src.connect(f).connect(g).connect(AC.destination); src.start(t); src.stop(t + sec);
+    } catch (e) {}
+  }
+};
+function speak(txt) {
+  if (muted || !('speechSynthesis' in window)) return;
+  try {
+    const vs = speechSynthesis.getVoices();
+    const v = vs.find(x => /^zh[-_]CN/i.test(x.lang)) || vs.find(x => /^zh/i.test(x.lang));
+    if (vs.length && !v) return; // 没有中文语音就不读，免得读成怪声
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = 'zh-CN'; if (v) u.voice = v; u.rate = 0.95; u.pitch = 1.15;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+try { if ('speechSynthesis' in window) speechSynthesis.getVoices(); } catch (e) {}
+// iPad/iPhone 的 Safari 要求第一次朗读发生在“点按”里，之后自动播报（过关、漏水）才会响
+let speechPrimed = false;
+function primeSpeech() {
+  if (speechPrimed || !('speechSynthesis' in window)) return;
+  speechPrimed = true;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+}
+document.addEventListener('click', () => { unlockAudio(); primeSpeech(); }, true);
+function renderMute() { $('#muteBtn').innerHTML = muted ? ICON.mute : ICON.speak; $('#muteBtn').setAttribute('aria-pressed', String(!muted)); }
+
+/* ---------- 提示条 ---------- */
+let toastTimer = 0;
+function toast(msg, kind = '', ms = 2400) {
+  const t = $('#toast');
+  t.textContent = msg; t.className = 'toast show ' + kind;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+/* ---------- 拖拽、点击、旋转 ---------- */
+let drag = null, ghost = null;
+function svgPoint(cx, cy) { return new DOMPoint(cx, cy).matrixTransform(board.getScreenCTM().inverse()); }
+function cellAt(cx, cy) {
+  const p = svgPoint(cx, cy), c = Math.floor(p.x / 100), r = Math.floor(p.y / 100);
+  return (r < 0 || c < 0 || r >= L.rows || c >= L.cols) ? null : { r, c, k: key(r, c) };
+}
+function cellScreen(r, c) {
+  const m = board.getScreenCTM(), p = new DOMPoint(c * 100 + 50, r * 100 + 50).matrixTransform(m);
+  return [p.x, p.y];
+}
+function wiggle(id) { const el = document.querySelector('#' + id); if (!el) return; el.classList.remove('shake'); void el.getBBox(); el.classList.add('shake'); }
+function pcId(k) { const [r, c] = k.split(','); return `pc-${r}-${c}`; }
+
+board.addEventListener('pointerdown', e => {
+  if (S.busy || drag) return;
+  unlockAudio();
+  const cell = cellAt(e.clientX, e.clientY);
+  if (!cell) return;
+  e.preventDefault();
+  if (S.rocks.has(cell.k)) {
+    const [r, c] = cell.k.split(',');
+    document.querySelector(`#rk-${r}-${c}`)?.classList.add('shake');
+    setTimeout(() => document.querySelector(`#rk-${r}-${c}`)?.classList.remove('shake'), 450);
+    SFX.deny(); toast('石头上不能放水管哦'); return;
+  }
+  const p = S.cells.get(cell.k);
+  if (p) { drag = { src: 'cell', k: cell.k, t: p.t, rot: p.rot, fixed: p.fixed, x0: e.clientX, y0: e.clientY, moved: false }; return; }
+  if (S.sel) { placeAt(S.sel, 0, cell.k, 'tray'); return; }
+  toast('从托盘里拖一根水管过来吧');
+});
+
+$('#tray').addEventListener('pointerdown', e => {
+  const b = e.target.closest('.tray-item');
+  if (!b || S.busy || drag) return;
+  unlockAudio(); e.preventDefault();
+  const t = b.dataset.t;
+  drag = { src: 'tray', t, rot: 0, el: b, x0: e.clientX, y0: e.clientY, moved: false };
+});
+
+window.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.moved) {
+    if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
+    if (drag.src === 'cell' && drag.fixed) {
+      const id = pcId(drag.k); drag = null;
+      const el = document.querySelector('#' + id + ' .wig'); el?.classList.remove('shake'); void el?.getBBox(); el?.classList.add('shake');
+      SFX.deny(); toast('带螺丝的水管拖不走，点一点可以转方向'); return;
+    }
+    drag.moved = true; startGhost();
+  }
+  moveGhost(e.clientX, e.clientY);
+});
+window.addEventListener('pointerup', e => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (!d.moved) {
+    if (d.src === 'cell') rotateCell(d.k);
+    else { S.sel = S.sel === d.t ? null : d.t; renderTray(); if (S.sel) { SFX.pick(); toast(`点一个空格子，把${NAMES[d.t]}放进去`); } }
+    return;
+  }
+  dropGhost(d, e.clientX, e.clientY);
+});
+window.addEventListener('pointercancel', () => { if (drag && drag.moved) flyBack(drag); drag = null; });
+
+function startGhost() {
+  const px = 100 * board.getScreenCTM().a * 1.12;
+  ghost = document.createElement('div');
+  ghost.className = 'ghost';
+  ghost.style.width = ghost.style.height = px + 'px';
+  ghost.innerHTML = `<svg viewBox="-6 -6 112 112"><g transform="rotate(${drag.rot * 90} 50 50)">${pieceArt(drag.t, false)}</g></svg>`;
+  document.body.appendChild(ghost);
+  if (drag.src === 'cell') { const el = document.getElementById(pcId(drag.k)); if (el) el.style.opacity = '.25'; }
+  clearFx(); SFX.pick();
+}
+function moveGhost(x, y) {
+  if (!ghost) return;
+  ghost.style.left = x + 'px'; ghost.style.top = y + 'px';
+  const cell = cellAt(x, y);
+  if (!cell) { hl.style.display = 'none'; return; }
+  const ok = !S.rocks.has(cell.k) && (!S.cells.has(cell.k) || cell.k === drag.k);
+  hl.setAttribute('x', cell.c * 100 + 4); hl.setAttribute('y', cell.r * 100 + 4);
+  hl.classList.toggle('bad', !ok); hl.style.display = '';
+}
+function removeGhost() { if (ghost) ghost.remove(); ghost = null; hl.style.display = 'none'; }
+function flyBack(d) {
+  hl.style.display = 'none';
+  const g = ghost; ghost = null;
+  let x, y;
+  if (d.src === 'tray') { const r = d.el.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; }
+  else { const [r, c] = d.k.split(',').map(Number); [x, y] = cellScreen(r, c); }
+  if (g) {
+    g.style.transition = 'left .2s, top .2s, opacity .2s';
+    requestAnimationFrame(() => { g.style.left = x + 'px'; g.style.top = y + 'px'; g.style.opacity = '.3'; });
+    setTimeout(() => { g.remove(); if (d.src === 'cell') { const el = document.getElementById(pcId(d.k)); if (el) el.style.opacity = ''; } }, 210);
+  }
+}
+function dropGhost(d, x, y) {
+  const cell = cellAt(x, y);
+  if (cell) {
+    if (cell.k === d.k) { removeGhost(); const el = document.getElementById(pcId(d.k)); if (el) el.style.opacity = ''; return; }
+    if (S.rocks.has(cell.k)) { SFX.deny(); toast('石头上不能放水管哦'); flyBack(d); return; }
+    if (S.cells.has(cell.k)) { SFX.deny(); toast('这里已经有水管啦，换个空格子'); flyBack(d); return; }
+    removeGhost(); placeAt(d.t, d.rot, cell.k, d.src, d.k); return;
+  }
+  if (d.src === 'cell') { // 拖出棋盘 = 放回托盘
+    removeGhost(); S.cells.delete(d.k);
+    SFX.back(); changed(); return;
+  }
+  flyBack(d);
+}
+function placeAt(t, rot, k, src, fromK) {
+  if (src !== 'tray') S.cells.delete(fromK);
+  S.cells.set(k, { t, rot, ang: rot * 90, fixed: false });
+  SFX.place(); changed();
+  const el = document.querySelector('#' + pcId(k) + ' .wig'); el?.classList.add('pop');
+}
+function rotateCell(k) {
+  const p = S.cells.get(k); if (!p) return;
+  clearFx();
+  const a = p.ang; p.rot = (p.rot + 1) % 4; p.ang += 90;
+  const el = document.querySelector('#' + pcId(k) + ' .rot');
+  SFX.turn();
+  if (!el) return;
+  const t0 = performance.now(), D = 230, b = p.ang;
+  const f = now => {
+    const x = Math.min(1, (now - t0) / D), e = 1 + 2.70158 * Math.pow(x - 1, 3) + 1.70158 * Math.pow(x - 1, 2);
+    el.setAttribute('transform', `rotate(${a + (b - a) * e} 50 50)`);
+    if (x < 1) requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+}
+function changed() { clearFx(); renderPieces(); renderTray(); }
+
+/* ---------- 放水 ---------- */
+function computeFlow() {
+  const wet = new Set(), cells = [], leaks = [], sinks = [], reached = new Set();
+  let layer = [{ r: L.source.r, c: L.source.c, from: L.source.side }], step = 0;
+  while (layer.length && step < 300) {
+    const next = [];
+    for (const { r, c, from } of layer) {
+      const k = key(r, c), [x, y] = edgePt(r, c, from), d = (from + 2) % 4;
+      if (r < 0 || c < 0 || r >= L.rows || c >= L.cols) {
+        const i = L.sinks.findIndex(s => s.r + DR[s.side] === r && s.c + DC[s.side] === c && s.side === d);
+        if (i >= 0) { if (!reached.has(i)) { reached.add(i); sinks.push({ i, step }); } }
+        else leaks.push({ x, y, d, step });
+        continue;
+      }
+      const p = S.cells.get(k);
+      if (S.rocks.has(k) || !p || !openings(p.t, p.rot).includes(from)) { leaks.push({ x, y, d, step }); continue; }
+      if (wet.has(k)) continue;
+      wet.add(k);
+      const outs = openings(p.t, p.rot).filter(s => s !== from);
+      cells.push({ k, r, c, from, outs, step });
+      for (const s of outs) next.push({ r: r + DR[s], c: c + DC[s], from: (s + 2) % 4 });
+    }
+    layer = next; step++;
+  }
+  return { cells, leaks, sinks, maxStep: step - 1, ok: !leaks.length && reached.size === L.sinks.length };
+}
+function animDash(el, ms) {
+  if (!el) return;
+  try { el.animate([{ strokeDashoffset: '1' }, { strokeDashoffset: '0' }], { duration: ms, easing: 'linear', fill: 'forwards' }); }
+  catch (e) { el.style.strokeDashoffset = '0'; }
+}
+function cellWater(w) {
+  const p = S.cells.get(w.k), g = document.querySelector('#' + pcId(w.k) + ' .wat');
+  if (!p || !g) return;
+  const bf = (w.from - p.rot + 4) % 4;
+  const ds = w.outs.map(s => wseg(p.t, bf, (s - p.rot + 4) % 4));
+  for (const d of ds) { g.insertAdjacentHTML('beforeend', `<path class="wline" d="${d}" pathLength="1"/>`); animDash(g.lastElementChild, STEP); }
+  setTimeout(() => { if (g.isConnected && g.childNodes.length) for (const d of ds) g.insertAdjacentHTML('beforeend', `<path class="wflow" d="${d}" pathLength="1"/>`); }, STEP);
+}
+function showLeak(l) {
+  const drops = [[-16, -36], [0, -46], [16, -36], [-26, -22], [26, -22], [-7, -30], [8, -28]];
+  gFx.insertAdjacentHTML('beforeend', `<g class="leak" transform="translate(${l.x} ${l.y}) rotate(${l.d * 90})"><g class="spurt"><ellipse class="puddle" cx="0" cy="-22" rx="22" ry="13" fill="#8CCBFF" opacity=".75"/>${drops.map(([dx, dy], j) => `<circle r="5.5" fill="#2F8DFF" style="--dx:${dx}px;--dy:${dy}px;animation-delay:${j * 0.08}s"/>`).join('')}</g><circle class="ring" r="25" fill="rgba(255,77,94,.12)" stroke="#FF4D5E" stroke-width="5" stroke-dasharray="9 6"/></g>`);
+}
+function sinkWater(i, ok) {
+  animDash(document.getElementById('sw' + i), 220);
+  setTimeout(() => {
+    const el = document.getElementById('sink' + i); if (!el) return;
+    el.classList.add(ok ? 'on' : 'drip');
+    if (ok) setTimeout(() => el.classList.add('happy'), 500);
+  }, 220);
+}
+function drain(keepRings) {
+  board.querySelectorAll('.wat').forEach(g => { g.innerHTML = ''; });
+  board.querySelectorAll('.wline').forEach(el => { if (el.getAnimations) el.getAnimations().forEach(a => a.cancel()); el.style.strokeDashoffset = ''; });
+  $('#faucet')?.classList.remove('on');
+  board.querySelectorAll('.sink').forEach(el => el.classList.remove('on', 'drip', 'happy'));
+  if (keepRings) gFx.querySelectorAll('.spurt,.hintg').forEach(el => el.remove());
+  else gFx.innerHTML = '';
+}
+function clearFx() { drain(false); }
+
+async function runWater() {
+  if (S.busy) return;
+  unlockAudio(); clearFx();
+  S.busy = true; S.sel = null; renderTray(); busyUI(true);
+  const lv = S.lv, F = computeFlow();
+  SFX.water((450 + (F.maxStep + 1) * STEP) / 1000 + (F.ok ? 1.6 : 0.9));
+  $('#faucet').classList.add('on');
+  animDash($('#fw'), 450);
+  await sleep(450);
+  for (let i = 0; i <= F.maxStep; i++) {
+    F.cells.filter(w => w.step === i).forEach(cellWater);
+    F.leaks.filter(l => l.step === i).forEach(showLeak);
+    F.sinks.filter(s => s.step === i).forEach(s => sinkWater(s.i, F.ok));
+    await sleep(STEP);
+  }
+  if (S.lv !== lv) return;
+  if (F.ok) {
+    await sleep(900);
+    SFX.win(); speak(L.win);
+    done[S.lv] = 1; store.set('done', done); renderTabs();
+    await sleep(800);
+    S.busy = false; busyUI(false);
+    showWin();
+  } else {
+    const leak = F.leaks.length > 0;
+    toast(leak ? '哎呀，漏水啦！看看红圈圈，水管口对上了吗？' : '水在水管里转圈圈，没流到小鳄鱼那里。', 'bad', 3600);
+    SFX.oops(); speak(leak ? '哎呀，漏水啦！看看红圈圈，水管口对上了吗？' : '水没有流到小鳄鱼那里哦');
+    await sleep(2600);
+    if (S.lv !== lv) return;
+    board.classList.add('draining');
+    await sleep(400);
+    board.classList.remove('draining');
+    drain(true);
+    S.busy = false; busyUI(false);
+  }
+}
+
+/* ---------- 提示 ---------- */
+let hintTimer = 0;
+function hint() {
+  if (S.busy) return;
+  unlockAudio(); clearFx();
+  if (computeFlow().ok) {
+    toast('已经接通啦！按“放水”试试吧', 'good');
+    const g = $('#goBtn'); g.classList.remove('nudge'); void g.offsetWidth; g.classList.add('nudge');
+    return;
+  }
+  for (const st of L.solution) {
+    const k = key(st.r, st.c), p = S.cells.get(k);
+    const sameType = p && p.t === st.type;
+    if (sameType && (st.type === 'I' ? p.rot % 2 === st.rot % 2 : p.rot === st.rot)) continue;
+    const x = st.c * 100, y = st.r * 100;
+    let inner = `<rect x="4" y="4" width="92" height="92" rx="14" fill="none" stroke="#FFB000" stroke-width="6" stroke-dasharray="10 7"/>`;
+    if (sameType) {
+      inner += `<g transform="translate(50 50)">${turnArrow('#FF8A1F')}</g>`;
+      toast(p.fixed ? '这根钉住的水管要转一转，口才能对上哦' : '点一点这根水管，让它转个身', 'good', 3200);
+    } else {
+      inner += `<g opacity=".55" transform="rotate(${st.rot * 90} 50 50)">${pieceArt(st.type, false)}</g>`;
+      toast(p ? `这里换一根${NAMES[st.type]}试试` : `这里放一根${NAMES[st.type]}试试，口要对上哦`, 'good', 3200);
+    }
+    gFx.insertAdjacentHTML('beforeend', `<g class="hintg" transform="translate(${x} ${y})">${inner}</g>`);
+    clearTimeout(hintTimer); hintTimer = setTimeout(() => gFx.querySelectorAll('.hintg').forEach(el => el.remove()), 4200);
+    return;
+  }
+  toast('都接好啦！按“放水”试试吧', 'good');
+  const g = $('#goBtn'); g.classList.remove('nudge'); void g.offsetWidth; g.classList.add('nudge');
+}
+
+/* ---------- 弹窗 ---------- */
+function openModal(html) { $('#modalCard').innerHTML = html; $('#modal').hidden = false; }
+function closeModal() { $('#modal').hidden = true; $('#modal').querySelectorAll('.confetti').forEach(e => e.remove()); }
+function showIntro() {
+  const it = L.intro;
+  openModal(`<div class="intro-head"><h2>${it.title}</h2><button class="icon-btn" data-act="say" aria-label="听一听">${ICON.speak}</button></div>
+    <ul class="steps">${it.lines.map(([ic, tx]) => `<li><span class="ic">${icon(ic)}</span><span>${tx}</span></li>`).join('')}</ul>
+    <details class="teacher"><summary>给老师的说明</summary><p>${it.teacher}</p></details>
+    <button class="btn go big" data-act="start">开始！</button>`);
+}
+function showWin() {
+  const last = S.lv === LEVELS.length - 1;
+  openModal(`<div class="win"><div class="stars">${starSvg}${starSvg}${starSvg}</div>
+    <h2>${last ? '全部通关！' : '过关啦！'}</h2><p>${L.win}${last ? '<br>你是水管小专家！' : ''}</p>
+    <div class="row"><button class="btn resetb" data-act="again">再玩一次</button>
+    ${last ? '<button class="btn go" data-act="first">从第一关再玩</button>' : '<button class="btn go" data-act="next">下一关</button>'}
+    <button class="btn ghostb" data-act="close">先看看我接的水管</button></div></div>`);
+  $('#modalCard').querySelectorAll('.stars svg').forEach((s, i) => s.style.animationDelay = (i * 0.15) + 's');
+  const cols = ['#FF8A1F', '#FFC93C', '#2F8DFF', '#7DCB4F', '#FF5C8A', '#56C8A4'];
+  const m = $('#modal');
+  for (let i = 0; i < 46; i++) {
+    const c = document.createElement('i');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.background = cols[i % cols.length];
+    c.style.animationDelay = Math.random() * 0.8 + 's';
+    c.style.animationDuration = 2.2 + Math.random() * 1.4 + 's';
+    m.appendChild(c);
+  }
+}
+$('#modal').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  unlockAudio();
+  const a = b.dataset.act;
+  if (a === 'say') speak(L.intro.say);
+  else if (a === 'start' || a === 'close') closeModal();
+  else if (a === 'again') loadLevel(S.lv, { cells: L.fixed.map(f => [key(f.r, f.c), f.type, f.rot, 1]) });
+  else if (a === 'next') loadLevel(S.lv + 1);
+  else if (a === 'first') loadLevel(0);
+});
+
+/* ---------- 按钮 ---------- */
+$('#goBtn').innerHTML = ICON.water + '放水';
+$('#hintBtn').innerHTML = ICON.bulb + '提示';
+$('#resetBtn').innerHTML = ICON.reset + '重来';
+$('#sayGoal').innerHTML = ICON.speak;
+$('#helpBtn').innerHTML = ICON.help;
+$('#goBtn').addEventListener('click', runWater);
+$('#hintBtn').addEventListener('click', hint);
+$('#resetBtn').addEventListener('click', () => { if (S.busy) return; unlockAudio(); SFX.back(); loadLevel(S.lv, { cells: L.fixed.map(f => [key(f.r, f.c), f.type, f.rot, 1]) }); toast('重新开始啦'); });
+$('#sayGoal').addEventListener('click', () => { unlockAudio(); speak(L.goal); });
+$('#helpBtn').addEventListener('click', () => { if (!S.busy) showIntro(); });
+$('#muteBtn').addEventListener('click', () => { muted = !muted; store.set('muted', muted); renderMute(); if (muted) { try { speechSynthesis.cancel(); } catch (e) {} } else { unlockAudio(); SFX.pick(); } });
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b || S.busy) return; unlockAudio(); loadLevel(+b.dataset.i); });
+renderMute();
+
+/* ---------- 启动（并在页面更新时保住进度） ---------- */
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => S && { lv: S.lv, cells: [...S.cells].map(([k, p]) => [k, p.t, p.rot, p.fixed ? 1 : 0]) });
+const boot = d => { if (d && d.lv != null && LEVELS[d.lv]) loadLevel(d.lv, d); else loadLevel(0); };
+if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
+}
+</script>
+</body>
+</html>
