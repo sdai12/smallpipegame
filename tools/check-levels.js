@@ -3,6 +3,7 @@
 //  1) 每关用托盘里有的水管（不限量）一定能接通；
 //  2) 关卡里写好的“参考答案”（提示按钮用）确实能接通；
 //  3) 统计有多少种解法、其中有几种会用到 / 绕开固定弯管（只是参考信息，不算错误）。
+//     大棋盘（如 6×6）的接法多到数不完，所以最多只搜 STEP_BUDGET 步，数到多少算多少。
 const fs = require('fs');
 const path = require('path');
 
@@ -17,7 +18,9 @@ const ROTS = { I: [0, 1], L: [0, 1, 2, 3], T: [0, 1, 2, 3] };
 const open = (t, r) => BASE[t].map(s => (s + r) % 4);
 const key = (r, c) => r + ',' + c;
 
+const STEP_BUDGET = 3e6;
 function solve(L, limit = 5000) {
+  let steps = 0;
   const rocks = new Set((L.rocks || []).map(([r, c]) => key(r, c)));
   const fixed = new Map((L.fixed || []).map(f => [key(f.r, f.c), f]));
   const sinks = L.sinks.map(s => ({ ...s, k: key(s.r + DR[s.side], s.c + DC[s.side]) }));
@@ -27,7 +30,7 @@ function solve(L, limit = 5000) {
   const assign = new Map(); // key -> {t, rot, fixed}
 
   function rec(ends, reached) {
-    if (sols.length >= limit) return;
+    if (sols.length >= limit || ++steps > STEP_BUDGET) return;
     if (!ends.length) {
       if (reached.size === sinks.length) sols.push(new Map(assign));
       return;
@@ -64,6 +67,7 @@ function solve(L, limit = 5000) {
   }
   const s = L.source;
   rec([[s.r, s.c, s.side]], new Set());
+  sols.partial = steps > STEP_BUDGET || sols.length >= limit;
   return sols;
 }
 
@@ -108,7 +112,7 @@ LEVELS.forEach((L, i) => {
     const want = L.solution.find(p => p.r === f.r && p.c === f.c);
     return want ? (want.rot === f.rot ? '已对齐' : '需旋转') : '不在参考路线上';
   });
-  console.log(`第${i + 1}关 ${L.cols}x${L.rows}: 解法数=${sols.length}${sols.length >= 5000 ? '+' : ''}  用到全部固定管=${useAllFixed}  完全绕开固定管=${useNoFixed}  参考答案=${ref}  托盘有这种管=${trayOK}  固定管: ${fixedNeedTurn.join(' / ')}`);
-  if (!sols.length || ref !== 'ok' || !trayOK) bad = true;
+  console.log(`第${i + 1}关 ${L.cols}x${L.rows}: 解法数=${sols.length}${sols.partial ? '+（太多，只数了一部分）' : ''}  用到全部固定管=${useAllFixed}  完全绕开固定管=${useNoFixed}  参考答案=${ref}  托盘有这种管=${trayOK}  固定管: ${fixedNeedTurn.join(' / ')}`);
+  if (ref !== 'ok' || !trayOK) bad = true; // 参考答案能接通，就说明这关一定有解
 });
 process.exit(bad ? 1 : 0);

@@ -6,13 +6,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="小鳄鱼洗澡">
-<meta name="theme-color" content="#E2F4FC">
+<meta name="theme-color" content="#58AEDD">
 <title>小鳄鱼洗澡 · 拼水管</title>
 <meta name="claude:search" content="幼儿教育拼水管小游戏：把直管、弯管和三通管拖到格子里，点一点旋转方向，把水龙头的水接到花洒，帮小鳄鱼洗澡。画面是明亮的蓝色浴室瓷砖棋盘、橙色水管、带螺丝的固定弯管、石头和泡在浴缸里的卡通鳄鱼。类似 Pipe Mania 一类的接水管益智游戏，共三关，适合平板和教室白板。">
 <style>
 :root{
-  --bg:#D8EFFA;--bgTop:#EBF8FE;--grout:rgba(255,255,255,.7);--bub:rgba(255,255,255,.55);--bubRing:rgba(120,194,236,.38);--ink:#11304A;--muted:#3D6482;
-  --sh:#B8DCEF;--floor:rgba(56,128,176,.16);--title2:#EA6C00;
+  --bg:#4AA2D6;--bgTop:#62B6E4;--grout:rgba(255,255,255,.13);--bub:rgba(255,255,255,.2);--bubRing:rgba(255,255,255,.42);--ink:#11304A;--muted:#3D6482;
+  --sh:#3482B6;--shIn:#B8DCEF;--floor:rgba(10,50,90,.25);--title2:#11304A;--drop:#E3F5FF;
   --card:#FFFFFF;--cardLine:#D3ECFA;--panel:#FFFFFF;--panelLine:#A8D8F3;
   --tile:#EAF6FF;--tileLine:#CFE7F8;--hint:#BFDDF2;--io:#D3EBFF;--ioLine:#5EA6E3;--chip:#FFFFFF;
   --accent:#FF8A1F;--go:#1C8BF2;--sun:#FFC93C;
@@ -21,7 +21,7 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme=light]){
     --bg:#0C2540;--bgTop:#123254;--grout:rgba(255,255,255,.035);--bub:rgba(255,255,255,.05);--bubRing:rgba(255,255,255,.08);--ink:#EAF4FF;--muted:#A6C3DD;
-    --sh:rgba(0,0,0,.32);--floor:rgba(0,0,0,.28);--title2:#FFA552;
+    --sh:rgba(0,0,0,.32);--shIn:rgba(0,0,0,.32);--floor:rgba(0,0,0,.28);--title2:#FFA552;--drop:#7CC6FF;
     --card:#163A5F;--cardLine:#24527F;--panel:#163A5F;--panelLine:#2A6094;
     --tile:#1D4874;--tileLine:#2A5D8F;--hint:#33689B;--io:#24578A;--ioLine:#6CB4F0;--chip:#163A5F;
     color-scheme:dark;
@@ -29,7 +29,7 @@
 }
 :root[data-theme=dark]{
   --bg:#0C2540;--bgTop:#123254;--grout:rgba(255,255,255,.035);--bub:rgba(255,255,255,.05);--bubRing:rgba(255,255,255,.08);--ink:#EAF4FF;--muted:#A6C3DD;
-  --sh:rgba(0,0,0,.32);--floor:rgba(0,0,0,.28);--title2:#FFA552;
+  --sh:rgba(0,0,0,.32);--shIn:rgba(0,0,0,.32);--floor:rgba(0,0,0,.28);--title2:#FFA552;--drop:#7CC6FF;
   --card:#163A5F;--cardLine:#24527F;--panel:#163A5F;--panelLine:#2A6094;
   --tile:#1D4874;--tileLine:#2A5D8F;--hint:#33689B;--io:#24578A;--ioLine:#6CB4F0;--chip:#163A5F;
   color-scheme:dark;
@@ -97,8 +97,8 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .tray-item.sel{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,138,31,.35)}
 .tray-item .new{position:absolute;top:-10px;left:-6px;background:#FF4D6D;color:#fff;font-style:normal;font-weight:900;border-radius:10px;padding:0 8px;font-size:15px;transform:rotate(-10deg)}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{border:0;border-radius:18px;min-height:54px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:19px;box-shadow:0 5px 0 var(--bsh,var(--sh));transition:transform .08s,box-shadow .08s}
-.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--bsh,var(--sh))}
+.btn{border:0;border-radius:18px;min-height:54px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:19px;box-shadow:0 5px 0 var(--bsh,var(--shIn));transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--bsh,var(--shIn))}
 .btn svg{width:28px;height:28px;flex:none}
 .btn[disabled]{opacity:.5;cursor:default}
 .go{--bsh:#1168BD;background:var(--go);color:#fff;font-size:26px;min-height:76px;grid-column:1/-1}
@@ -166,7 +166,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .hand{pointer-events:none}
 .spray{opacity:0;transition:opacity .3s}
 .sink.on .spray,.sink.drip .spray{opacity:1}
-.drop{stroke:#4DB2FF;stroke-width:4;stroke-linecap:round;stroke-dasharray:5 9;animation:fall .45s linear infinite}
+.drop{stroke:var(--drop);stroke-width:4;stroke-linecap:round;stroke-dasharray:5 9;animation:fall .45s linear infinite}
 .sink.drip .drop:not(.d0){display:none}
 .sink.drip .drop{animation-duration:1.4s}
 .eyes-happy,.mouth-happy,.hearts{display:none}
@@ -336,17 +336,18 @@ const LEVELS = /*LEVELS*/[
     }
   },
   {
-    name: '三通管', rows: 4, cols: 5,
-    source: { r: 0, c: 2, side: 0 },
-    sinks: [{ r: 3, c: 0, side: 2, croc: 0 }, { r: 3, c: 4, side: 2, croc: 1 }],
-    rocks: [[1, 1], [1, 3], [3, 2]],
-    fixed: [{ r: 2, c: 0, type: 'L', rot: 3 }, { r: 2, c: 4, type: 'L', rot: 0 }],
+    name: '三通管', rows: 6, cols: 6,
+    source: { r: 1, c: 0, side: 3 },
+    sinks: [{ r: 5, c: 1, side: 2, croc: 0 }, { r: 5, c: 4, side: 2, croc: 1 }],
+    rocks: [[1, 3], [2, 1], [2, 4], [4, 3]],
+    fixed: [{ r: 1, c: 2, type: 'L', rot: 1 }, { r: 3, c: 4, type: 'L', rot: 0 }],
     pieces: ['I', 'L', 'T'],
     newPiece: 'T',
     solution: [
-      { r: 0, c: 2, type: 'I', rot: 0 }, { r: 1, c: 2, type: 'I', rot: 0 }, { r: 2, c: 2, type: 'T', rot: 2 },
-      { r: 2, c: 1, type: 'I', rot: 1 }, { r: 2, c: 0, type: 'L', rot: 1 }, { r: 3, c: 0, type: 'I', rot: 0 },
-      { r: 2, c: 3, type: 'I', rot: 1 }, { r: 2, c: 4, type: 'L', rot: 2 }, { r: 3, c: 4, type: 'I', rot: 0 }
+      { r: 1, c: 0, type: 'I', rot: 1 }, { r: 1, c: 1, type: 'I', rot: 1 }, { r: 1, c: 2, type: 'L', rot: 2 },
+      { r: 2, c: 2, type: 'I', rot: 0 }, { r: 3, c: 2, type: 'T', rot: 2 },
+      { r: 3, c: 1, type: 'L', rot: 1 }, { r: 4, c: 1, type: 'I', rot: 0 }, { r: 5, c: 1, type: 'I', rot: 0 },
+      { r: 3, c: 3, type: 'I', rot: 1 }, { r: 3, c: 4, type: 'L', rot: 2 }, { r: 4, c: 4, type: 'I', rot: 0 }, { r: 5, c: 4, type: 'I', rot: 0 }
     ],
     goal: '用三通管把水分成两路，让两只小鳄鱼都洗上澡！',
     win: '水分成了两路，两只小鳄鱼都洗上澡啦！',
@@ -355,10 +356,10 @@ const LEVELS = /*LEVELS*/[
       lines: [
         ['Tflow', '三通管有三个口：一个口进水，两个口出水'],
         ['croc2', '一股水分成两路，两只小鳄鱼都能洗澡'],
-        ['Lf', '两个拐角有钉住的弯管：转对方向，水才能拐下去'],
+        ['Lf', '有两根钉住的弯管：转对方向，水才能拐弯'],
         ['tap', '想一想：三通管哪个口要朝上去接水？']
       ],
-      teacher: '新朋友“三通管”：建议老师先集中出示，让孩子数一数它有几个口，再说一说水从哪个口进、从哪两个口出。5 列 × 4 行共 20 格，水龙头在上方正中，两只小鳄鱼在左下和右下。第 3 行第 1 列和第 3 行第 5 列各有一根固定弯管，正好在两路水往下拐、去找小鳄鱼的拐角：开局时左边那根朝左、朝上，右边那根朝上、朝右，都要点两下才能转成“朝右、朝下”和“朝左、朝下”。孩子也可能绕开它们接通，同样算过关。托盘里的直管、弯管、三通管都不限量。三通管拖进来时是 ┬ 形，要转成 ┴ 形（上面进水、左右出水）。'
+      teacher: '新朋友“三通管”：建议老师先集中出示，让孩子数一数它有几个口，再说一说水从哪个口进、从哪两个口出。6×6 共 36 格，水龙头在左边框第 2 行外侧，两只小鳄鱼在下边框第 2 列和第 5 列外侧；棋盘里有 4 块石头。参考路线：水从左边流进来，在第 2 行第 3 列的固定弯管处往下拐（开局它朝右、朝下，点一下转成朝左、朝下），流到第 4 行第 3 列用三通管分成左右两路；左路拐下去找左边的小鳄鱼，右路到第 4 行第 5 列的固定弯管往下拐（开局它朝上、朝右，点两下转成朝左、朝下）去找右边的小鳄鱼。三通管拖进来时是 ┬ 形，要点两下转成 ┴ 形（上面进水、左右出水）。托盘里的直管、弯管、三通管都不限量；孩子也可能走别的路线、绕开固定弯管接通，同样算过关。'
     }
   }
 ]/*END_LEVELS*/;
