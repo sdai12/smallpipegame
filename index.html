@@ -6,12 +6,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="小鳄鱼洗澡">
-<meta name="theme-color" content="#8BD8F8">
+<meta name="theme-color" content="#E2F4FC">
 <title>小鳄鱼洗澡 · 拼水管</title>
 <meta name="claude:search" content="幼儿教育拼水管小游戏：把直管、弯管和三通管拖到格子里，点一点旋转方向，把水龙头的水接到花洒，帮小鳄鱼洗澡。画面是明亮的蓝色浴室瓷砖棋盘、橙色水管、带螺丝的固定弯管、石头和泡在浴缸里的卡通鳄鱼。类似 Pipe Mania 一类的接水管益智游戏，共三关，适合平板和教室白板。">
 <style>
 :root{
-  --bg:#8BD8F8;--bub:rgba(255,255,255,.38);--ink:#11304A;--muted:#3D6482;
+  --bg:#D8EFFA;--bgTop:#EBF8FE;--grout:rgba(255,255,255,.7);--bub:rgba(255,255,255,.55);--bubRing:rgba(120,194,236,.38);--ink:#11304A;--muted:#3D6482;
+  --sh:#B8DCEF;--floor:rgba(56,128,176,.16);--title2:#EA6C00;
   --card:#FFFFFF;--cardLine:#D3ECFA;--panel:#FFFFFF;--panelLine:#A8D8F3;
   --tile:#EAF6FF;--tileLine:#CFE7F8;--hint:#BFDDF2;--io:#D3EBFF;--ioLine:#5EA6E3;--chip:#FFFFFF;
   --accent:#FF8A1F;--go:#1C8BF2;--sun:#FFC93C;
@@ -19,14 +20,16 @@
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme=light]){
-    --bg:#0C2540;--bub:rgba(255,255,255,.06);--ink:#EAF4FF;--muted:#A6C3DD;
+    --bg:#0C2540;--bgTop:#123254;--grout:rgba(255,255,255,.035);--bub:rgba(255,255,255,.05);--bubRing:rgba(255,255,255,.08);--ink:#EAF4FF;--muted:#A6C3DD;
+    --sh:rgba(0,0,0,.32);--floor:rgba(0,0,0,.28);--title2:#FFA552;
     --card:#163A5F;--cardLine:#24527F;--panel:#163A5F;--panelLine:#2A6094;
     --tile:#1D4874;--tileLine:#2A5D8F;--hint:#33689B;--io:#24578A;--ioLine:#6CB4F0;--chip:#163A5F;
     color-scheme:dark;
   }
 }
 :root[data-theme=dark]{
-  --bg:#0C2540;--bub:rgba(255,255,255,.06);--ink:#EAF4FF;--muted:#A6C3DD;
+  --bg:#0C2540;--bgTop:#123254;--grout:rgba(255,255,255,.035);--bub:rgba(255,255,255,.05);--bubRing:rgba(255,255,255,.08);--ink:#EAF4FF;--muted:#A6C3DD;
+  --sh:rgba(0,0,0,.32);--floor:rgba(0,0,0,.28);--title2:#FFA552;
   --card:#163A5F;--cardLine:#24527F;--panel:#163A5F;--panelLine:#2A6094;
   --tile:#1D4874;--tileLine:#2A5D8F;--hint:#33689B;--io:#24578A;--ioLine:#6CB4F0;--chip:#163A5F;
   color-scheme:dark;
@@ -36,14 +39,18 @@ html,body{margin:0}
 body{
   min-height:100vh;min-height:100dvh;color:var(--ink);overflow-x:clip;
   font:16px/1.5 "PingFang SC","Microsoft YaHei","Hiragino Sans GB","Noto Sans SC",system-ui,sans-serif;
-  background:
-    radial-gradient(circle at 6% 18%,var(--bub) 0 34px,transparent 35px),
-    radial-gradient(circle at 12% 26%,var(--bub) 0 12px,transparent 13px),
-    radial-gradient(circle at 94% 10%,var(--bub) 0 24px,transparent 25px),
-    radial-gradient(circle at 88% 86%,var(--bub) 0 48px,transparent 49px),
-    radial-gradient(circle at 18% 92%,var(--bub) 0 28px,transparent 29px),
-    radial-gradient(circle at 52% 98%,var(--bub) 0 16px,transparent 17px),
-    var(--bg);
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(circle at 6% 18%,var(--bub) 0 32px,var(--bubRing) 33px 35px,transparent 36px),
+    radial-gradient(circle at 12% 26%,var(--bub) 0 10px,var(--bubRing) 11px 13px,transparent 14px),
+    radial-gradient(circle at 94% 10%,var(--bub) 0 22px,var(--bubRing) 23px 25px,transparent 26px),
+    radial-gradient(circle at 88% 86%,var(--bub) 0 46px,var(--bubRing) 47px 49px,transparent 50px),
+    radial-gradient(circle at 18% 92%,var(--bub) 0 26px,var(--bubRing) 27px 29px,transparent 30px),
+    radial-gradient(circle at 52% 98%,var(--bub) 0 14px,var(--bubRing) 15px 17px,transparent 18px),
+    linear-gradient(var(--grout) 2px,transparent 2px),
+    linear-gradient(90deg,var(--grout) 2px,transparent 2px),
+    linear-gradient(var(--bgTop),var(--bg));
+  background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,72px 72px,72px 72px,100% 100%;
   -webkit-tap-highlight-color:transparent;
 }
 button{font:inherit;color:inherit;touch-action:manipulation}
@@ -55,25 +62,27 @@ html{touch-action:manipulation}
 header{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
 .logo{width:46px;height:46px;flex:none}
 h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.05;font-weight:900;letter-spacing:.02em}
+h1 .t2{color:var(--title2)}
+h1 .dot{color:var(--muted);opacity:.7}
 .tabs{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
-.tab{border:0;background:var(--card);border-radius:16px;min-height:48px;padding:6px 14px;font-weight:900;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.tab{border:0;background:var(--card);border-radius:16px;min-height:48px;padding:6px 14px;font-weight:900;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 4px 0 var(--sh)}
 .tab small{font-weight:700;color:var(--muted);font-size:14px}
-.tab.cur{background:var(--accent);color:#fff}
+.tab.cur{background:var(--accent);color:#fff;box-shadow:0 4px 0 #D3670B}
 .tab.cur small{color:#FFF1E2}
 .tab svg{width:20px;height:20px}
-.icon-btn{border:0;background:var(--card);border-radius:14px;width:48px;height:48px;display:inline-grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.icon-btn{border:0;background:var(--card);border-radius:14px;width:48px;height:48px;display:inline-grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 4px 0 var(--sh)}
 .icon-btn svg{width:28px;height:28px}
 button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 
 .play{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;flex:1;align-items:start}
 .stage{position:relative;display:flex;flex-direction:column;gap:8px}
-.goal{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:6px 8px 6px 16px;font-weight:800;font-size:18px;line-height:1.3;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.goal{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:6px 8px 6px 16px;font-weight:800;font-size:18px;line-height:1.3;box-shadow:0 4px 0 var(--sh)}
 .goal span{flex:1}
 .goal .icon-btn{box-shadow:none;background:var(--tile);width:44px;height:44px}
 .boardwrap{position:relative;display:flex;justify-content:center}
 #board{display:block;width:100%;height:auto;max-height:calc(100vh - 156px);max-height:calc(100dvh - 156px);touch-action:none;user-select:none;-webkit-user-select:none;overflow:visible}
 
-.side{background:var(--card);border-radius:26px;padding:14px;box-shadow:0 8px 0 rgba(0,0,0,.1);display:flex;flex-direction:column;gap:12px}
+.side{background:var(--card);border-radius:26px;padding:14px;box-shadow:0 6px 0 var(--sh);display:flex;flex-direction:column;gap:12px}
 .side h3{margin:0;font-size:18px;display:flex;justify-content:space-between;align-items:baseline}
 .side h3 small{font-size:13px;color:var(--muted);font-weight:700}
 .tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -88,12 +97,12 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .tray-item.sel{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,138,31,.35)}
 .tray-item .new{position:absolute;top:-10px;left:-6px;background:#FF4D6D;color:#fff;font-style:normal;font-weight:900;border-radius:10px;padding:0 8px;font-size:15px;transform:rotate(-10deg)}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{border:0;border-radius:18px;min-height:54px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:19px;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .08s,box-shadow .08s}
-.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn{border:0;border-radius:18px;min-height:54px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:19px;box-shadow:0 5px 0 var(--bsh,var(--sh));transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--bsh,var(--sh))}
 .btn svg{width:28px;height:28px;flex:none}
 .btn[disabled]{opacity:.5;cursor:default}
-.go{background:var(--go);color:#fff;font-size:26px;min-height:76px;grid-column:1/-1}
-.hintb{background:var(--sun);color:#4A3300}
+.go{--bsh:#1168BD;background:var(--go);color:#fff;font-size:26px;min-height:76px;grid-column:1/-1}
+.hintb{--bsh:#D9A11E;background:var(--sun);color:#4A3300}
 .resetb{background:var(--tile);color:var(--ink)}
 .legend{display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:700}
 .legend div{display:flex;align-items:center;gap:8px}
@@ -118,7 +127,10 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .steps .ic svg{width:56px;height:56px}
 .steps .ic svg.wide{width:96px}
 .teacher{background:var(--io);border-radius:16px;padding:8px 14px;margin-bottom:14px;font-size:15px}
-.teacher summary{cursor:pointer;font-weight:900;min-height:32px;display:flex;align-items:center}
+.teacher summary{cursor:pointer;font-weight:900;min-height:32px;display:flex;align-items:center;gap:8px;list-style:none}
+.teacher summary::-webkit-details-marker{display:none}
+.teacher summary::before{content:"";border:6px solid transparent;border-left:9px solid currentColor;border-right:0;transition:transform .2s;opacity:.7}
+.teacher[open] summary::before{transform:rotate(90deg)}
 .teacher p{margin:6px 0 4px}
 .card .big{width:100%}
 .win{text-align:center}
@@ -135,6 +147,8 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 
 /* ---- SVG 棋盘 ---- */
 .panel{fill:var(--panel);stroke:var(--panelLine);stroke-width:5}
+.panel-sh{fill:var(--sh)}
+.floorsh{fill:var(--floor)}
 .tl{fill:var(--tile);stroke:var(--tileLine);stroke-width:3}
 .tl.io{fill:var(--io);stroke:var(--ioLine);stroke-dasharray:8 6}
 .th{stroke:var(--hint);fill:none}
@@ -223,7 +237,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 <div class="app">
   <header>
     <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#FFC93C"/><path d="M50 18C50 18 26 48 26 63a24 24 0 0 0 48 0C74 48 50 18 50 18Z" fill="#2F8DFF" stroke="#0E63B8" stroke-width="5"/><path d="M38 62a12 12 0 0 0 8 13" fill="none" stroke="#CFE8FF" stroke-width="6" stroke-linecap="round"/></svg>
-    <h1>小鳄鱼洗澡 · 拼水管</h1>
+    <h1>小鳄鱼洗澡 <span class="dot">·</span> <span class="t2">拼水管</span></h1>
     <nav class="tabs" id="tabs" aria-label="选择关卡"></nav>
     <button class="icon-btn" id="muteBtn" aria-label="声音开关"></button>
   </header>
@@ -441,6 +455,7 @@ function sinkArt(s, i) {
     <path d="M-14 42H14L32 62Q0 72 -32 62Z" fill="#D9E9F5" stroke="#47708F" stroke-width="4" stroke-linejoin="round"/>
     <g fill="#47708F"><circle cx="-18" cy="64" r="2.3"/><circle cx="-6" cy="66" r="2.3"/><circle cx="6" cy="66" r="2.3"/><circle cx="18" cy="64" r="2.3"/></g>
     <g class="spray">${xs.map((d, j) => `<line class="drop ${j === 3 ? 'd0' : ''}" x1="${d}" y1="70" x2="${d * 1.45}" y2="100" style="animation-delay:${-j * 0.07}s"/>`).join('')}</g>
+    <ellipse class="floorsh" cx="0" cy="247" rx="86" ry="7"/>
     <g transform="translate(0 100)">${crocArt(CROCS[s.croc || 0])}</g>
   </g>`;
 }
@@ -502,12 +517,12 @@ function buildBoard() {
   const o = [DC[s.side], DR[s.side]], perp = [o[1], -o[0]];
   const lx = fx + o[0] * 70 + perp[0] * 62, ly = fy + o[1] * 70 + perp[1] * 62;
   add(lx - 42, ly - 18, lx + 42, ly + 18);
-  L.sinks.forEach(k => { const [x, y] = edgePt(k.r, k.c, k.side); add(x - 104, y, x + 90, y + 246); });
+  L.sinks.forEach(k => { const [x, y] = edgePt(k.r, k.c, k.side); add(x - 104, y, x + 90, y + 256); });
   const m = 8;
   board.setAttribute('viewBox', `${x0 - m} ${y0 - m} ${x1 - x0 + 2 * m} ${y1 - y0 + 2 * m}`);
 
   const io = new Set([key(s.r, s.c), ...L.sinks.map(k => key(k.r, k.c))]);
-  let h = `<rect class="panel" x="-18" y="-18" width="${W + 36}" height="${H + 36}" rx="26"/>`;
+  let h = `<rect class="panel-sh" x="-18" y="-10" width="${W + 36}" height="${H + 36}" rx="26"/><rect class="panel" x="-18" y="-18" width="${W + 36}" height="${H + 36}" rx="26"/>`;
   for (let r = 0; r < L.rows; r++) for (let c = 0; c < L.cols; c++) {
     h += `<g transform="translate(${c * 100} ${r * 100})"><rect class="tl ${io.has(key(r, c)) ? 'io' : ''}" x="5" y="5" width="90" height="90" rx="14"/><path class="th" d="M50 20V80M20 50H80" stroke-width="7" stroke-linecap="round" opacity=".6"/><circle class="th" cx="50" cy="50" r="11" stroke-width="3" stroke-dasharray="4 4" style="fill:var(--tile)"/></g>`;
   }
