@@ -163,7 +163,6 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .tray.n5 .tray-item .new{font-size:13px;padding:0 6px}
 .tray.n5 .tray-item[data-t=R],.tray.n5 .tray-item[data-t=F]{grid-column:span 3;display:grid;grid-template-columns:auto auto;column-gap:6px;align-items:center;justify-content:center;text-align:left;padding:6px 4px}
 .tray.n5 .tray-item[data-t=R] svg,.tray.n5 .tray-item[data-t=F] svg{grid-row:1/3;width:42px;height:42px}
-.mv{cursor:grab}
 .tray-item .used{font-size:13px;font-weight:700;color:var(--muted);line-height:1.25}
 .tray-item .used b,.usedsum b{color:var(--accent);font-weight:900;display:inline-block}
 .tray-item .used b{font-size:17px}
@@ -473,12 +472,12 @@ const LEVELS = /*LEVELS*/[
     intro: {
       title: '第四关 · 设计水路',
       lines: [
-        ['rock', '把障碍物拖到格子里，想放哪里就放哪里；拖出棋盘就拿走'],
+        ['rock', '把障碍物拖到格子里：放下就钉住了，拖不走，想好再放'],
         ['Lf', '残留管放下就钉住了：不能换位置，只能点着转，水一定要经过它'],
         ['Tflow', '用直管、弯管接水路，用三通管把水分成两路'],
         ['croc2', '两只小鳄鱼都洗上澡，才算接通']
       ],
-      teacher: '8×8 共 64 格。水龙头在左边框第 1 行外侧，两个花洒在下边框靠右外侧（第 6 列和第 8 列下面）。这一关没有固定答案，由孩子自己设计水路图：工具箱里有直管、弯管、三通管、障碍物（石头）和残留管（带螺丝的弯管），都不限量。孩子先决定在哪里放石头、放几根残留管，再用水管把水接过去，中途用三通管把水分成两路，两只小鳄鱼都洗上澡才算接通。规则：石头上不能放水管，石头可以拖到别的格子，拖出棋盘就拿走；残留管一放下就钉住了，不能换位置、只能点着转，水路必须经过每一根残留管才会放水（绕开时没用上的残留管会抖一抖提醒）。可以先让孩子说说：三通管放在哪里，水才能同时流到两只小鳄鱼那里？这一关没有“提示”按钮；“重来”会清空整张棋盘（包括石头和残留管）。玩法建议：两人一组，一个孩子放石头和残留管“出题”，另一个孩子接水管。每次接通的设计都会记在右边的星星记录里，点开能看大图，适合集体分享、评一评谁的水路最巧妙。'
+      teacher: '8×8 共 64 格。水龙头在左边框第 1 行外侧，两个花洒在下边框靠右外侧（第 6 列和第 8 列下面）。这一关没有固定答案，由孩子自己设计水路图：工具箱里有直管、弯管、三通管、障碍物（石头）和残留管（带螺丝的弯管），都不限量。孩子先决定在哪里放石头、放几根残留管，再用水管把水接过去，中途用三通管把水分成两路，两只小鳄鱼都洗上澡才算接通。规则：障碍物和残留管一放下就钉住了，都拖不走、也拿不掉：石头上不能放水管；残留管只能点着转，水路必须经过每一根残留管才会放水（绕开时没用上的残留管会抖一抖提醒）。可以先让孩子说说：三通管放在哪里，水才能同时流到两只小鳄鱼那里？这一关没有“提示”按钮；“重来”会清空整张棋盘（包括石头和残留管），石头或残留管放错了就点它重新设计。玩法建议：两人一组，一个孩子放石头和残留管“出题”，另一个孩子接水管。每次接通的设计都会记在右边的星星记录里，点开能看大图，适合集体分享、评一评谁的水路最巧妙。'
     }
   }
 ]/*END_LEVELS*/;
@@ -673,7 +672,7 @@ function renderPieces() {
   let h = '';
   for (const k of S.rocks) {
     const [r, c] = k.split(',').map(Number);
-    h += `<g transform="translate(${c * 100} ${r * 100})"${L.design ? ' class="mv"' : ''}><g class="wig" id="rk-${r}-${c}"><rect width="100" height="100" fill="none"/>${rockArt()}</g></g>`;
+    h += `<g transform="translate(${c * 100} ${r * 100})"><g class="wig" id="rk-${r}-${c}"><rect width="100" height="100" fill="none"/>${rockArt()}</g></g>`;
   }
   for (const [k, p] of S.cells) {
     const [r, c] = k.split(',').map(Number);
@@ -704,7 +703,7 @@ function renderTray() {
     `<div class="usedsum">一共用了 <b${bump(lastUsed && lastUsed.total, total)}>${total}</b> 根水管</div>`;
   lastUsed = { n, total };
   const lg = [];
-  if (L.design) lg.push(['Lf', '残留管：钉住只能转，水要经过它'], ['rock', '障碍物：能拖动，拖出棋盘就拿走']);
+  if (L.design) lg.push(['Lf', '残留管：钉住只能转，水要经过它'], ['rock', '障碍物：放下就钉住，上面不能放水管']);
   else {
     if (L.fixed.length) lg.push(['Lf', '带螺丝：只能转，水要经过它']);
     if (L.rocks.length) lg.push(['rock', '石头：不能放水管']);
@@ -789,12 +788,11 @@ board.addEventListener('pointerdown', e => {
   const cell = cellAt(e.clientX, e.clientY);
   if (!cell) return;
   e.preventDefault();
-  if (S.rocks.has(cell.k) && L.design) { drag = { src: 'rock', k: cell.k, t: 'R', rot: 0, x0: e.clientX, y0: e.clientY, moved: false }; return; }
-  if (S.rocks.has(cell.k)) {
+  if (S.rocks.has(cell.k)) { // 石头（第四关孩子放的障碍物也一样）：放下就钉住，拖不走
     const [r, c] = cell.k.split(',');
     document.querySelector(`#rk-${r}-${c}`)?.classList.add('shake');
     setTimeout(() => document.querySelector(`#rk-${r}-${c}`)?.classList.remove('shake'), 450);
-    SFX.deny(); toast('石头上不能放水管哦'); return;
+    SFX.deny(); toast(L.design ? '障碍物放下就钉住了，拖不走哦' : '石头上不能放水管哦'); return;
   }
   const p = S.cells.get(cell.k);
   if (p) { drag = { src: 'cell', k: cell.k, t: p.t, rot: p.rot, fixed: p.fixed, x0: e.clientX, y0: e.clientY, moved: false }; return; }
@@ -828,7 +826,6 @@ window.addEventListener('pointerup', e => {
   const d = drag; drag = null;
   if (!d.moved) {
     if (d.src === 'cell') rotateCell(d.k);
-    else if (d.src === 'rock') { const [r, c] = d.k.split(','); wiggle(`rk-${r}-${c}`); toast('障碍物可以拖到别的格子，拖出棋盘就拿走啦'); }
     else { S.sel = S.sel === d.t ? null : d.t; renderTray(); if (S.sel) { SFX.pick(); toast(`点一个空格子，把${NAMES[d.t]}放进去`); } }
     return;
   }
@@ -855,12 +852,8 @@ function moveGhost(x, y) {
   hl.setAttribute('x', cell.c * 100 + 4); hl.setAttribute('y', cell.r * 100 + 4);
   hl.classList.toggle('bad', !ok); hl.style.display = '';
 }
-// 正在被拖的那个东西在棋盘上的元素（拖动时变淡）
-function srcEl(d) {
-  if (d.src === 'cell') return document.getElementById(pcId(d.k));
-  if (d.src === 'rock') { const [r, c] = d.k.split(','); return document.getElementById(`rk-${r}-${c}`); }
-  return null;
-}
+// 正在被拖的那根水管在棋盘上的元素（拖动时变淡）
+function srcEl(d) { return d.src === 'cell' ? document.getElementById(pcId(d.k)) : null; }
 function removeGhost() { if (ghost) ghost.remove(); ghost = null; hl.style.display = 'none'; }
 function flyBack(d) {
   hl.style.display = 'none';
@@ -882,16 +875,15 @@ function dropGhost(d, x, y) {
     if (S.cells.has(cell.k)) { SFX.deny(); toast('这里已经有水管啦，换个空格子'); flyBack(d); return; }
     removeGhost(); placeAt(d.t, d.rot, cell.k, d.src, d.k); return;
   }
-  if (d.src === 'cell' || d.src === 'rock') { // 拖出棋盘 = 放回托盘
-    removeGhost(); if (d.src === 'cell') S.cells.delete(d.k); else S.rocks.delete(d.k);
+  if (d.src === 'cell') { // 拖出棋盘 = 放回托盘
+    removeGhost(); S.cells.delete(d.k);
     SFX.back(); changed(); return;
   }
   flyBack(d);
 }
 function placeAt(t, rot, k, src, fromK) {
   if (src === 'cell') S.cells.delete(fromK);
-  else if (src === 'rock') S.rocks.delete(fromK);
-  if (t === 'R') S.rocks.add(k); // 障碍物
+  if (t === 'R') S.rocks.add(k); // 障碍物：放下就钉住
   else if (t === 'F') S.cells.set(k, { t: 'L', rot: 0, ang: 0, fixed: true }); // 残留管：放下就钉住
   else S.cells.set(k, { t, rot, ang: rot * 90, fixed: false });
   SFX.place(); changed();
