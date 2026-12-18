@@ -185,10 +185,8 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .legend div{display:flex;align-items:center;gap:8px}
 .legend svg{width:34px;height:34px;flex:none}
 
-.toast{position:absolute;left:50%;top:6px;transform:translate(-50%,-8px);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:900;font-size:18px;box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;width:max-content;max-width:94%;text-align:center;z-index:5}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.toast.bad{background:#FFE3E6;color:#A3122A}
-.toast.good{background:#E3FFE9;color:#0F6A2F}
+/* 点空格子却没拿水管：托盘里的东西挨个跳一跳，告诉孩子从这里拿（不用文字） */
+.tray-item.hop{animation:hop .5s ease-in-out}
 
 .ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:60;transform:translate(-50%,-50%) scale(1.1);filter:drop-shadow(0 10px 10px rgba(0,0,0,.28))}
 .ghost svg{display:block;width:100%;height:100%}
@@ -253,6 +251,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .hintg{animation:blink 1s ease-in-out infinite}
 .spinarrow{transform-box:fill-box;transform-origin:center;animation:turnhint 1.2s ease-in-out infinite}
 
+@keyframes hop{0%,100%{transform:none}40%{transform:translateY(-8px) scale(1.05)}70%{transform:translateY(1px)}}
 @keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 @keyframes pop{0%{transform:scale(.75)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
 @keyframes flow{to{stroke-dashoffset:-.14}}
@@ -340,7 +339,6 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
           <g id="gFx"></g>
           <rect id="hl" width="92" height="92" rx="14" style="display:none"/>
         </svg>
-        <div class="toast" id="toast" role="status" aria-live="polite"></div>
       </div>
     </section>
 
@@ -761,11 +759,13 @@ document.addEventListener('click', unlockAudio, true);
 function renderMute() { $('#muteBtn').innerHTML = muted ? ICON.mute : ICON.speak; $('#muteBtn').setAttribute('aria-pressed', String(!muted)); }
 
 /* ---------- 提示条 ---------- */
-let toastTimer = 0;
-function toast(msg, kind = '', ms = 2400) {
-  const t = $('#toast');
-  t.textContent = msg; t.className = 'toast show ' + kind;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+// 小朋友还不认字，所以不弹文字提示：用声音、抖一抖、跳一跳、红圈圈和高亮来提醒
+function hopTray() {
+  document.querySelectorAll('.tray-item').forEach((b, i) => {
+    b.classList.remove('hop'); void b.offsetWidth;
+    b.style.animationDelay = i * 0.08 + 's'; b.classList.add('hop');
+    b.addEventListener('animationend', () => { b.classList.remove('hop'); b.style.animationDelay = ''; }, { once: true });
+  });
 }
 
 /* ---------- 拖拽、点击、旋转 ---------- */
@@ -781,6 +781,7 @@ function cellScreen(r, c) {
 }
 function wiggle(id) { const el = document.querySelector('#' + id); if (!el) return; el.classList.remove('shake'); void el.getBBox(); el.classList.add('shake'); }
 function pcId(k) { const [r, c] = k.split(','); return `pc-${r}-${c}`; }
+function shakePipe(k) { const el = document.querySelector('#' + pcId(k) + ' .wig'); if (!el) return; el.classList.remove('shake'); void el.getBBox(); el.classList.add('shake'); }
 
 board.addEventListener('pointerdown', e => {
   if (S.busy || drag) return;
@@ -792,12 +793,12 @@ board.addEventListener('pointerdown', e => {
     const [r, c] = cell.k.split(',');
     document.querySelector(`#rk-${r}-${c}`)?.classList.add('shake');
     setTimeout(() => document.querySelector(`#rk-${r}-${c}`)?.classList.remove('shake'), 450);
-    SFX.deny(); toast(L.design ? '障碍物放下就钉住了，拖不走哦' : '石头上不能放水管哦'); return;
+    SFX.deny(); return;
   }
   const p = S.cells.get(cell.k);
   if (p) { drag = { src: 'cell', k: cell.k, t: p.t, rot: p.rot, fixed: p.fixed, x0: e.clientX, y0: e.clientY, moved: false }; return; }
   if (S.sel) { placeAt(S.sel, 0, cell.k, 'tray'); return; }
-  toast(L.design ? '从工具箱里拖水管、障碍物或残留管过来吧' : '从托盘里拖一根水管过来吧');
+  hopTray(); // 托盘里的东西跳一跳：从这里拿
 });
 
 $('#tray').addEventListener('pointerdown', e => {
@@ -815,7 +816,7 @@ window.addEventListener('pointermove', e => {
     if (drag.src === 'cell' && drag.fixed) {
       const id = pcId(drag.k); drag = null;
       const el = document.querySelector('#' + id + ' .wig'); el?.classList.remove('shake'); void el?.getBBox(); el?.classList.add('shake');
-      SFX.deny(); toast(L.design ? '残留管放下就钉住了，不能换位置，点一点可以转方向' : '带螺丝的水管拖不走，点一点可以转方向'); return;
+      SFX.deny(); return;
     }
     drag.moved = true; startGhost();
   }
@@ -826,7 +827,7 @@ window.addEventListener('pointerup', e => {
   const d = drag; drag = null;
   if (!d.moved) {
     if (d.src === 'cell') rotateCell(d.k);
-    else { S.sel = S.sel === d.t ? null : d.t; renderTray(); if (S.sel) { SFX.pick(); toast(`点一个空格子，把${NAMES[d.t]}放进去`); } }
+    else { S.sel = S.sel === d.t ? null : d.t; renderTray(); if (S.sel) SFX.pick(); }
     return;
   }
   dropGhost(d, e.clientX, e.clientY);
@@ -871,8 +872,8 @@ function dropGhost(d, x, y) {
   const cell = cellAt(x, y);
   if (cell) {
     if (cell.k === d.k) { removeGhost(); const el = srcEl(d); if (el) el.style.opacity = ''; return; }
-    if (S.rocks.has(cell.k)) { SFX.deny(); toast(d.t === 'R' ? '这里已经有障碍物啦，换个空格子' : '石头上不能放水管哦'); flyBack(d); return; }
-    if (S.cells.has(cell.k)) { SFX.deny(); toast('这里已经有水管啦，换个空格子'); flyBack(d); return; }
+    if (S.rocks.has(cell.k)) { SFX.deny(); wiggle(`rk-${cell.r}-${cell.c}`); flyBack(d); return; } // 格子里已经有石头：石头抖一抖
+    if (S.cells.has(cell.k)) { SFX.deny(); shakePipe(cell.k); flyBack(d); return; } // 格子里已经有水管：那根水管抖一抖
     removeGhost(); placeAt(d.t, d.rot, cell.k, d.src, d.k); return;
   }
   if (d.src === 'cell') { // 拖出棋盘 = 放回托盘
@@ -1021,7 +1022,6 @@ function scheduleAuto() {
 }
 function cueFixed(keys) {
   SFX.deny();
-  toast('要经过带螺丝的水管，水才会流哦', 'bad', 3000);
   for (const k of keys) {
     const w = document.querySelector('#' + pcId(k) + ' .wig'); if (!w) continue;
     w.classList.remove('nudge3'); void w.getBoundingClientRect(); w.classList.add('nudge3');
@@ -1058,8 +1058,6 @@ async function runWater() {
     }
     S.busy = false; busyUI(false);
   } else {
-    const leak = F.leaks.length > 0;
-    toast(leak ? '哎呀，漏水啦！看看红圈圈，水管口对上了吗？' : '水在水管里转圈圈，没流到小鳄鱼那里。', 'bad', 3600);
     SFX.oops();
     await sleep(2600);
     if (S.lv !== lv) return;
@@ -1085,16 +1083,13 @@ function hint() {
     let inner = `<rect x="4" y="4" width="92" height="92" rx="14" fill="none" stroke="#FFB000" stroke-width="6" stroke-dasharray="10 7"/>`;
     if (sameType) {
       inner += `<g transform="translate(50 50)">${turnArrow('#FF8A1F')}</g>`;
-      toast(p.fixed ? '这根钉住的水管要转一转，口才能对上哦' : '点一点这根水管，让它转个身', 'good', 3200);
     } else {
       inner += `<g opacity=".55" transform="rotate(${st.rot * 90} 50 50)">${pieceArt(st.type, false)}</g>`;
-      toast(p ? `这里换一根${NAMES[st.type]}试试` : `这里放一根${NAMES[st.type]}试试，口要对上哦`, 'good', 3200);
     }
     gFx.insertAdjacentHTML('beforeend', `<g class="hintg" transform="translate(${x} ${y})">${inner}</g>`);
     clearTimeout(hintTimer); hintTimer = setTimeout(() => gFx.querySelectorAll('.hintg').forEach(el => el.remove()), 4200);
     return;
   }
-  toast('都接好啦！', 'good');
 }
 
 /* ---------- 星星和接通记录（每关分开，存在这台设备上） ---------- */
@@ -1290,7 +1285,7 @@ $('#modal').addEventListener('click', e => {
       setTimeout(() => { if (b.isConnected) { b.classList.remove('armed'); b.textContent = old; } }, 3000);
       return;
     }
-    clearStars(a === 'clrall'); closeModal(); toast(a === 'clrall' ? '全部星星已清空' : `第${S.lv + 1}关的星星已清空`);
+    clearStars(a === 'clrall'); closeModal();
   }
 });
 
@@ -1299,7 +1294,7 @@ $('#hintBtn').innerHTML = ICON.bulb + '提示';
 $('#resetBtn').innerHTML = ICON.reset + '重来';
 $('#helpBtn').innerHTML = ICON.help;
 $('#hintBtn').addEventListener('click', hint);
-$('#resetBtn').addEventListener('click', () => { if (S.busy) return; unlockAudio(); SFX.back(); loadLevel(S.lv, { cells: L.fixed.map(f => [key(f.r, f.c), f.type, f.rot, 1]) }); toast('重新开始啦'); });
+$('#resetBtn').addEventListener('click', () => { if (S.busy) return; unlockAudio(); SFX.back(); loadLevel(S.lv, { cells: L.fixed.map(f => [key(f.r, f.c), f.type, f.rot, 1]) }); });
 $('#helpBtn').addEventListener('click', () => { if (!S.busy) showIntro(); });
 $('#muteBtn').addEventListener('click', () => { muted = !muted; store.set('muted', muted); renderMute(); if (!muted) { unlockAudio(); SFX.pick(); } });
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b || S.busy) return; unlockAudio(); loadLevel(+b.dataset.i); });
