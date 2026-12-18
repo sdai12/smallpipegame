@@ -2,7 +2,7 @@
 // 从 index.html 中读取关卡数据，穷举所有可行解，确认：
 //  1) 每关用托盘里有的水管（不限量）一定能接通；
 //  2) 关卡里写好的“参考答案”（提示按钮用）确实能接通；
-//  3) 统计有多少种解法、其中有几种会用到 / 绕开固定弯管（只是参考信息，不算错误）。
+//  3) 统计有多少种解法（规则：有带螺丝的固定弯管时，水路必须经过每一根才算通水）。
 //     大棋盘（如 6×6）的接法多到数不完，所以最多只搜 STEP_BUDGET 步，数到多少算多少。
 const fs = require('fs');
 const path = require('path');
@@ -24,6 +24,7 @@ function solve(L, limit = 5000) {
   const rocks = new Set((L.rocks || []).map(([r, c]) => key(r, c)));
   const fixed = new Map((L.fixed || []).map(f => [key(f.r, f.c), f]));
   const sinks = L.sinks.map(s => ({ ...s, k: key(s.r + DR[s.side], s.c + DC[s.side]) }));
+  const fixedKeys = [...fixed.keys()];
   const inv = {};
   for (const t of L.pieces) inv[t] = Infinity; // 水管不限量
   const sols = [];
@@ -32,7 +33,7 @@ function solve(L, limit = 5000) {
   function rec(ends, reached) {
     if (sols.length >= limit || ++steps > STEP_BUDGET) return;
     if (!ends.length) {
-      if (reached.size === sinks.length) sols.push(new Map(assign));
+      if (reached.size === sinks.length && fixedKeys.every(k => assign.has(k))) sols.push(new Map(assign)); // 必须经过所有固定弯管
       return;
     }
     const [r, c, from] = ends[0];
@@ -92,15 +93,14 @@ function flowOK(L, cells) {
     seen.add(k);
     for (const s of open(p.t, p.rot)) if (s !== from) q.push([r + DR[s], c + DC[s], (s + 2) % 4]);
   }
-  return got.size === sinks.length ? 'ok' : 'not all sinks';
+  if (got.size !== sinks.length) return 'not all sinks';
+  const miss = (L.fixed || []).filter(f => !seen.has(key(f.r, f.c)));
+  return miss.length ? 'skips fixed ' + miss.map(f => key(f.r, f.c)).join(' ') : 'ok';
 }
 
 let bad = false;
 LEVELS.forEach((L, i) => {
   const sols = solve(L);
-  const fixedKeys = (L.fixed || []).map(f => key(f.r, f.c));
-  const useAllFixed = sols.filter(s => fixedKeys.every(k => s.has(k))).length;
-  const useNoFixed = sols.filter(s => fixedKeys.every(k => !s.has(k))).length;
   const cells = new Map();
   for (const f of L.fixed || []) cells.set(key(f.r, f.c), { t: f.type, rot: f.rot });
   for (const p of L.solution) cells.set(key(p.r, p.c), { t: p.type, rot: p.rot });
@@ -112,7 +112,7 @@ LEVELS.forEach((L, i) => {
     const want = L.solution.find(p => p.r === f.r && p.c === f.c);
     return want ? (want.rot === f.rot ? '已对齐' : '需旋转') : '不在参考路线上';
   });
-  console.log(`第${i + 1}关 ${L.cols}x${L.rows}: 解法数=${sols.length}${sols.partial ? '+（太多，只数了一部分）' : ''}  用到全部固定管=${useAllFixed}  完全绕开固定管=${useNoFixed}  参考答案=${ref}  托盘有这种管=${trayOK}  固定管: ${fixedNeedTurn.join(' / ')}`);
+  console.log(`第${i + 1}关 ${L.cols}x${L.rows}: 解法数=${sols.length}${sols.partial ? '+（太多，只数了一部分）' : ''}  参考答案=${ref}  托盘有这种管=${trayOK}  固定管: ${fixedNeedTurn.join(' / ')}`);
   if (ref !== 'ok' || !trayOK) bad = true; // 参考答案能接通，就说明这关一定有解
 });
 process.exit(bad ? 1 : 0);
