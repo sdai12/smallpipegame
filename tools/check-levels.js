@@ -4,6 +4,8 @@
 //  2) 关卡里写好的“参考答案”（提示按钮用）确实能接通；
 //  3) 统计有多少种解法（规则：有带螺丝的固定弯管时，水路必须经过每一根才算通水）。
 //     大棋盘（如 6×6）的接法多到数不完，所以最多只搜 STEP_BUDGET 步，数到多少算多少。
+//  4) 自由设计关（design: true，如第 4 关）没有固定答案：只检查空棋盘上那条参考路线能接通，
+//     石头和残留管由孩子自己放。
 const fs = require('fs');
 const path = require('path');
 
@@ -100,7 +102,7 @@ function flowOK(L, cells) {
 
 let bad = false;
 LEVELS.forEach((L, i) => {
-  const sols = solve(L);
+  const sols = L.design ? null : solve(L);
   const cells = new Map();
   for (const f of L.fixed || []) cells.set(key(f.r, f.c), { t: f.type, rot: f.rot });
   for (const p of L.solution) cells.set(key(p.r, p.c), { t: p.type, rot: p.rot });
@@ -112,7 +114,8 @@ LEVELS.forEach((L, i) => {
     const want = L.solution.find(p => p.r === f.r && p.c === f.c);
     return want ? (want.rot === f.rot ? '已对齐' : '需旋转') : '不在参考路线上';
   });
-  console.log(`第${i + 1}关 ${L.cols}x${L.rows}: 解法数=${sols.length}${sols.partial ? '+（太多，只数了一部分）' : ''}  参考答案=${ref}  托盘有这种管=${trayOK}  固定管: ${fixedNeedTurn.join(' / ')}`);
+  const count = sols ? `解法数=${sols.length}${sols.partial ? '+（太多，只数了一部分）' : ''}` : '自由设计关（孩子自己放石头和残留管）';
+  console.log(`第${i + 1}关 ${L.cols}x${L.rows}: ${count}  参考答案=${ref}  托盘有这种管=${trayOK}  固定管: ${fixedNeedTurn.join(' / ') || '无'}`);
   if (ref !== 'ok' || !trayOK) bad = true; // 参考答案能接通，就说明这关一定有解
 });
 process.exit(bad ? 1 : 0);
